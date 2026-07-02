@@ -1,7 +1,7 @@
 ﻿using Recruit_Pro.Models.enums__for_handling_lookups_;
 namespace Recruit_Pro.Models
 {
-    public class Interview_Candidate
+    public class Candidate_Interview
     {
         public AttendanceStatus attendance_status { get; set; } 
         public string status { get; set; } = null!;

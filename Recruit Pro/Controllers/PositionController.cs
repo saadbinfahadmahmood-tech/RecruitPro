@@ -13,7 +13,7 @@ namespace Recruit_Pro.Controllers
         public IActionResult Index()
         {
             List<Position> positionList = new List<Position>();
-            string query = "SELECT * FROM job_position p LEFT JOIN position_district pd ON p.position_id = pd.position_id  LEFT JOIN position_location pl ON p.position_id = pl.position_id LEFT JOIN position_province pp ON p.position_id = pp.position_id LEFT JOIN qualification q ON p.position_id = q.position_id LEFT JOIN lookup l1 ON l1.lookup_id = p.gender LEFT JOIN lookup l2 ON l2.lookup_id = p.status";
+            string query = "SELECT * FROM job_position;";
             DataTable dt = SqlHelper.ExecuteQuery(query);
             foreach (DataRow row in dt.Rows)
             {

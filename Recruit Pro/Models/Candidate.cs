@@ -24,6 +24,6 @@ namespace Recruit_Pro.Models
         public List<Candidate_Experience> CandidateExperiences { get; set; } = new List<Candidate_Experience>();
         public List<Application> CandiateApplications { get; set; } = new List<Application>();
         public List <Interview_Evaluation> CandidateInterviewsEvalutions { get; set; } = new List<Interview_Evaluation>();
-        public List <Interview_Candidate> CandidateInterviews { get; set; } = new List<Interview_Candidate>();
+        public List <Candidate_Interview> CandidateInterviews { get; set; } = new List<Candidate_Interview>();
     }
 }
