@@ -1,0 +1,54 @@
+@model SelectionTable
+<section class="selection-panel" data-selection-table aria-labelledby="@(Model.Id)-title">
+    <div class="selection-heading">
+        <div>
+            <h3 id="@(Model.Id)-title">@Model.Title</h3>
+            <p>@Model.Description</p>
+        </div>
+        @if (Model.Rows.Count > 0)
+        {
+            <input type="search" class="search-field" data-selection-search
+                   placeholder="@Model.SearchLabel" aria-label="@Model.SearchLabel" />
+        }
+    </div>
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="empty-state">@Model.EmptyMessage</p>
+    }
+    else
+    {
+        <div class="table-scroll selection-scroll" tabindex="0" role="region" aria-labelledby="@(Model.Id)-title">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col" class="select-cell">
+                            <input type="checkbox" data-select-visible aria-label="Select all matching rows" hidden />
+                        </th>
+                        @foreach (var column in Model.Columns)
+                        {
+                            <th scope="col">@column</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr data-selection-row>
+                            <td class="select-cell">
+                                <input type="checkbox" id="@(Model.Id)-@row.Id" name="@Model.FieldName"
+                                       value="@row.Id" checked="@row.Selected" />
+                            </td>
+                            <th scope="row"><label for="@(Model.Id)-@row.Id">@row.Name</label></th>
+                            @foreach (var cell in row.Details)
+                            {
+                                <td>@cell</td>
+                            }
+                        </tr>
+                    }
+                    <tr data-selection-empty hidden><td colspan="@(Model.Columns.Length + 1)" class="empty-state">No matching results.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="selection-count" data-selection-count role="status">@Model.Rows.Count(row => row.Selected) selected</p>
+    }
+</section>

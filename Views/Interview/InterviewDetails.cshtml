@@ -1,0 +1,88 @@
+﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models.enums__for_handling_lookups_
+@model Interview
+@{
+	ViewData["Title"] = "Interview Details";
+	ViewData["BackLabel"] = "Back to interviews";
+	List<Application> addable = ViewBag.Addable as List<Application> ?? new List<Application>();
+}
+<div class="upperbox">
+	<div class="left">
+		<h2>Interview #@Model.interview_id</h2>
+		<p>@Model.position_title - @Model.interview_date.ToString("dd-MMM-yyyy HH:mm")</p>
+	</div>
+	<div class="right">
+		<div>
+			<a asp-controller="Attendance" asp-action="Index" asp-route-interviewId="@Model.interview_id" class="btn btn-primary">Attendance</a>
+			<a asp-controller="Evaluation" asp-action="Index" asp-route-interviewId="@Model.interview_id" class="btn btn-primary">Evaluation</a>
+			<a asp-controller="Evaluation" asp-action="Export" asp-route-interviewId="@Model.interview_id" class="btn btn-secondary">Export evaluations</a>
+            <a asp-controller="Interview" asp-action="Edit" asp-route-id="@Model.interview_id" class="btn btn-secondary">Edit</a>
+
+		</div>
+	</div>
+</div>
+<div class="lowerbox details">
+	<div class="details-grid">
+		<div><span>Advertisement</span><a asp-controller="Advertisement" asp-action="Details" asp-route-id="@Model.advertisement_id">#@Model.advertisement_id</a></div>
+		<div><span>Position</span>@Model.position_title</div>
+		<div class="wide">
+			<span>Panel</span>
+			@foreach (Interviewer i in Model.interviewers)
+			{
+				<div>@i.name - @i.designation, @i.department (@i.organization)</div>
+			}
+			@if (Model.interviewers.Count == 0) { @:-
+			}
+		</div>
+	</div>
+
+	<h3 style="margin: 20px 0 10px;">Candidates (@Model.CandidatesInterviews.Count)</h3>
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+		<thead><tr><th>Sr.</th><th>Candidate</th><th>CNIC</th><th>Attendance</th><th>Avg. marks / 50</th><th>Decision</th><th></th></tr></thead>
+		<tbody>
+			@{ int sr = 1; }
+			@foreach (Candidate_Interview ci in Model.CandidatesInterviews)
+			{
+				<tr>
+					<td>@sr</td>
+					<td><a asp-controller="Candidate" asp-action="Details" asp-route-id="@ci.cnic" asp-route-sourceInterviewId="@Model.interview_id">@ci.candidate_name</a><br /><a asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@ci.cnic">Export profile</a></td>
+					<td>@ci.cnic</td>
+					<td>@ci.attendance_status</td>
+					<td>@(ci.evaluations_count > 0 ? ci.total_marks.ToString() : "-")</td>
+					<td>@ci.status</td>
+					<td>
+						<form asp-controller="Interview" asp-action="RemoveCandidate" method="post" data-confirm="Remove this candidate from the interview?">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="id" value="@Model.interview_id" />
+							<input type="hidden" name="cnic" value="@ci.cnic" />
+							<button type="submit" class="btn btn-sm btn-danger">Remove</button>
+						</form>
+					</td>
+				</tr>
+				sr++;
+			}
+			@if (Model.CandidatesInterviews.Count == 0)
+			{
+				<tr><td colspan="7" style="text-align:center;">No candidates yet.</td></tr>
+			}
+		</tbody>
+	</table>
+</div>
+
+	@if (addable.Count > 0)
+	{
+        var candidateTable = new SelectionTable(
+            "add-candidates", "Add eligible candidates", "Choose candidates to add to this interview.",
+            "applicationIds", "Search candidates", "No additional eligible candidates.",
+            ["Candidate", "CNIC", "Application ID"],
+            addable.Select(a => new SelectionRow(a.application_id, a.candidate_name, false,
+                a.cnic, a.application_id.ToString())).ToList());
+        <form asp-controller="Interview" asp-action="AddCandidates" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.interview_id" />
+            <partial name="_SelectionTable" model="candidateTable" />
+			<button type="submit" class="btn btn-sm btn-primary" style="margin-top: 10px;">Add selected</button>
+		</form>
+	}
+</div>

@@ -1,0 +1,75 @@
+﻿@using Recruit_Pro.Models
+@model ExperienceCalculatorViewModel
+@{
+	ViewData["Title"] = "Experience Calculator";
+	DateTime asOf = ViewBag.AsOf;
+}
+<div class="card upperbox">
+	<div class="left">
+		<h2>Experience Calculator</h2>
+		<p>Total experience of a candidate (overlapping jobs are counted once)</p>
+	</div>
+	<div class="right">
+		<form asp-controller="Experience" asp-action="Index" method="get" class="inline-form">
+			<select name="cnic" style="width: 280px;" data-searchable aria-label="Candidate">
+				<option value="">- select candidate -</option>
+				@foreach (Candidate c in Model.Candidates)
+				{
+					<option value="@c.cnic" selected="@(ViewBag.Cnic == c.cnic)">@c.name (@c.cnic)</option>
+				}
+			</select>
+			<input type="text" name="keyword" placeholder="Only jobs containing (optional)" value="@ViewBag.Keyword" style="width: 220px;" />
+			<label>As of <input type="date" name="asOf" value="@asOf.ToString("yyyy-MM-dd")" style="width: 160px;" /></label>
+			<button type="submit" class="btn btn-primary">Calculate</button>
+		</form>
+	</div>
+</div>
+
+<div class="lowerbox details">
+	@if (Model.Result != null)
+	{
+		<h3 style="width:100%;">@Model.Result.candidate_name <small>(@Model.Result.cnic)</small></h3>
+        <a asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@Model.Result.cnic" class="btn btn-secondary">Export candidate profile</a>
+		<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+			<thead><tr><th>Designation</th><th>Organization</th><th>From</th><th>To</th><th>Duration</th></tr></thead>
+			<tbody>
+				@foreach (ExperiencePeriod p in Model.Result.periods)
+				{
+					<tr>
+						<td>@p.designation</td>
+						<td>@p.organization</td>
+						<td>@p.start_date.ToString("dd-MMM-yyyy")</td>
+						<td>@(p.is_current ? "Present" : p.end_date.ToString("dd-MMM-yyyy"))</td>
+						<td>@p.years y @p.months m @p.days d</td>
+					</tr>
+				}
+				@if (Model.Result.periods.Count == 0)
+				{
+					<tr><td colspan="5" style="text-align:center;">No experience found.</td></tr>
+				}
+			</tbody>
+		</table>
+</div>
+		<div class="result-box">
+			Total experience@(string.IsNullOrEmpty(Model.Result.keyword) ? "" : " in \"" + Model.Result.keyword + "\""):
+			<strong>@Model.Result.total_years years, @Model.Result.total_months months, @Model.Result.total_days days</strong>
+		</div>
+	}
+
+	<h3 style="width:100%; margin-top: 20px;">Quick calculation between two dates</h3>
+	<form asp-controller="Experience" asp-action="Index" method="get" class="inline-form">
+		<input type="hidden" name="asOf" value="@asOf.ToString("yyyy-MM-dd")" />
+		<label>From <input type="date" name="manualStart" required style="width: 160px;" /></label>
+		<label>To <input type="date" name="manualEnd" style="width: 160px;" /></label>
+		<small>(leave "To" empty to use the "as of" date)</small>
+		<button type="submit" class="btn btn-secondary">Calculate</button>
+	</form>
+	@if (Model.Manual != null)
+	{
+		<div class="result-box">
+			@Model.Manual.start_date.ToString("dd-MMM-yyyy") to @Model.Manual.end_date.ToString("dd-MMM-yyyy"):
+			<strong>@Model.Manual.years years, @Model.Manual.months months, @Model.Manual.days days</strong>
+		</div>
+	}
+</div>

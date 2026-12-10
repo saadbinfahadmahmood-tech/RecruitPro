@@ -1,0 +1,63 @@
+﻿@using Recruit_Pro.Models
+@model List<Interview>
+@{
+	ViewData["Title"] = "Interviews";
+}
+<div class="card upperbox">
+	<div class="left">
+		<h2>Interviews</h2>
+		<p>Schedule and manage interviews</p>
+	</div>
+	<div class="right">
+		<div>
+			<a asp-controller="Interview" asp-action="Create" class="btn btn-primary">Schedule Interview</a>
+                    <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Import legacy data</a>
+			<a asp-controller="Interviewer" asp-action="Index" class="btn btn-secondary">Interviewers</a>
+		</div>
+		<div class="table-search">
+			<form asp-controller="Interview" asp-action="Index" method="get">
+				<input type="search" placeholder="Search..." name="search" value="@ViewBag.Search" class="search-input" aria-label="Search interview records" />
+                <button type="submit" class="btn btn-secondary">Search</button>
+			</form>
+		</div>
+	</div>
+</div>
+<div class="card lowerbox">
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+		<thead>
+			<tr><th>ID</th><th>Position</th><th>Advertisement</th><th>Date &amp; Time</th><th>Candidates</th><th>Actions</th></tr>
+		</thead>
+		<tbody>
+			@if (Model != null && Model.Count > 0)
+			{
+				foreach (Interview i in Model)
+				{
+					<tr>
+						<td>@i.interview_id</td>
+						<td>@i.position_title</td>
+						<td>#@i.advertisement_id</td>
+						<td>@i.interview_date.ToString("dd-MMM-yyyy HH:mm")</td>
+						<td>@i.candidates_count</td>
+						<td>
+							<div class="row-actions">
+								<a asp-controller="Interview" asp-action="Details" asp-route-id="@i.interview_id" class="btn btn-sm btn-secondary">View</a>
+								<a asp-controller="Interview" asp-action="Edit" asp-route-id="@i.interview_id" class="btn btn-sm btn-secondary">Edit</a>
+								<form asp-controller="Interview" asp-action="Delete" method="post" data-confirm="Delete this interview?">
+									@Html.AntiForgeryToken()
+									<input type="hidden" name="id" value="@i.interview_id" />
+									<button type="submit" class="btn btn-sm btn-danger">Delete</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+				}
+			}
+			else
+			{
+				<tr><td colspan="6" style="text-align: center;">No interviews found.</td></tr>
+			}
+		</tbody>
+	</table>
+</div>
+</div>

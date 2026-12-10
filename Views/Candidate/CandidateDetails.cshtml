@@ -1,0 +1,188 @@
+﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models.enums__for_handling_lookups_
+@using Recruit_Pro.Data_Access_Layer
+@model Candidate
+@{
+	ViewData["Title"] = "Candidate Details";
+    if (int.TryParse(Context.Request.Query["screeningAdvertisementId"], out var advertisementId))
+    {
+        ViewData["BackController"] = "Screening";
+        ViewData["BackLabel"] = "Back to shortlist";
+        ViewData["BackRoute"] = new Dictionary<string, string> { ["advertisementId"] = advertisementId.ToString() };
+    }
+    else if (int.TryParse(Context.Request.Query["sourceInterviewId"], out var interviewId))
+    {
+        ViewData["BackController"] = "Interview";
+        ViewData["BackAction"] = "Details";
+        ViewData["BackLabel"] = "Back to interview details";
+        ViewData["BackRoute"] = new Dictionary<string, string> { ["id"] = interviewId.ToString() };
+    }
+	List<Advertisement> advertisements = AdvertisementDAL.GetAllAdvertisementsList();
+}
+<div class="upperbox">
+	<div class="left">
+		<h2>@Model.name</h2>
+		<p>@Model.cnic</p>
+	</div>
+	<div class="right">
+        <a asp-action="ExportDetails" asp-route-id="@Model.cnic" class="btn btn-secondary">Export candidate profile</a>
+		<div>
+			<a asp-controller="Candidate" asp-action="Edit" asp-route-id="@Model.cnic" class="btn btn-primary">Edit</a>
+			<a asp-controller="Experience" asp-action="Index" asp-route-cnic="@Model.cnic" class="btn btn-secondary">Experience</a>
+
+		</div>
+	</div>
+</div>
+<div class="lowerbox details">
+	@if (Model.status == CandidateStatus.Blacklisted)
+	{
+		<div class="alert alert-error" style="width: 100%;">This candidate is blacklisted. @ViewBag.BlacklistReason</div>
+	}
+	<div class="details-grid">
+		<div><span>Father Name</span>@Model.father_name</div>
+		<div><span>Gender</span>@Model.gender</div>
+		<div><span>Date of Birth</span>@Model.dob.ToString("dd-MMM-yyyy")</div>
+		<div><span>Domicile</span>@Model.domicile</div>
+		<div><span>Religion</span>@Model.religion</div>
+		<div><span>Status</span>@Model.status</div>
+		<div><span>Email</span>@Model.email</div>
+		<div><span>Cell Numbers</span>@(Model.CandidateCell.Count > 0 ? string.Join(", ", Model.CandidateCell) : "-")</div>
+		<div><span>Disability</span>@(string.IsNullOrEmpty(Model.disability) ? "-" : Model.disability)</div>
+		<div><span>Last Salary</span>@(Model.last_salary.HasValue ? Model.last_salary.Value.ToString("N0") : "-")</div>
+		<div><span>Expected Salary</span>@Model.expected_salary.ToString("N0")</div>
+		<div class="wide"><span>Address</span>@Model.address</div>
+		<div class="wide"><span>Comments</span>@Model.comments</div>
+	</div>
+
+	<h3 style="margin: 20px 0 10px;">Qualifications</h3>
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+		<thead><tr><th>Degree</th><th>Title (as written)</th><th>Institute</th><th>Period</th><th>Percentage</th><th>Division</th></tr></thead>
+		<tbody>
+			@foreach (Candidate_Qualification q in Model.CandidateQualifications)
+			{
+				<tr>
+					<td>@(q.candidate_qualification != null ? q.candidate_qualification.qualification : "-")</td>
+					<td>@q.degree_title</td>
+					<td>@q.institute</td>
+					<td>@q.start_date.ToString("MMM yyyy") - @(q.end_date.HasValue ? q.end_date.Value.ToString("MMM yyyy") : "Present")</td>
+					<td>@q.percentage</td>
+					<td>@q.division</td>
+				</tr>
+			}
+			@if (Model.CandidateQualifications.Count == 0) { <tr><td colspan="6" style="text-align:center;">No qualifications.</td></tr> }
+		</tbody>
+	</table>
+</div>
+
+	<h3 style="margin: 20px 0 10px;">Experience</h3>
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+		<thead><tr><th>Designation</th><th>Organization</th><th>Period</th></tr></thead>
+		<tbody>
+			@foreach (Candidate_Experience e in Model.CandidateExperiences)
+			{
+				<tr>
+					<td>@e.designation</td>
+					<td>@e.organization</td>
+					<td>@e.start_date.ToString("dd-MMM-yyyy") - @(e.end_date.HasValue ? e.end_date.Value.ToString("dd-MMM-yyyy") : "Present")</td>
+				</tr>
+			}
+			@if (Model.CandidateExperiences.Count == 0) { <tr><td colspan="3" style="text-align:center;">No experience.</td></tr> }
+		</tbody>
+	</table>
+</div>
+
+	<h3 style="margin: 20px 0 10px;">Applications</h3>
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+		<thead><tr><th>Advertisement</th><th>Position</th><th>Applied</th><th>Eligibility</th><th>Comments</th></tr></thead>
+		<tbody>
+			@foreach (Application a in Model.CandiateApplications)
+			{
+				<tr>
+					<td><a asp-controller="Advertisement" asp-action="Details" asp-route-id="@a.Advertisement.advertisement_id">#@a.Advertisement.advertisement_id</a></td>
+					<td>@a.Advertisement.Position.title</td>
+					<td>@a.applied_date.ToString("dd-MMM-yyyy")</td>
+					<td><span class="badge @(a.eligibility == ApplicationEligibility.Eligible ? "badge-success" : a.eligibility == ApplicationEligibility.InEligible ? "badge-danger" : "badge-warning")">@a.eligibility</span></td>
+					<td>@a.comments_from_hr</td>
+				</tr>
+			}
+			@if (Model.CandiateApplications.Count == 0) { <tr><td colspan="5" style="text-align:center;">No applications.</td></tr> }
+		</tbody>
+	</table>
+</div>
+	@if (Model.status != CandidateStatus.Blacklisted)
+	{
+		<form asp-controller="Candidate" asp-action="Apply" method="post" class="inline-form">
+			@Html.AntiForgeryToken()
+			<input type="hidden" name="id" value="@Model.cnic" />
+			<select name="advertisementId" data-searchable aria-label="Advertisement">
+				@foreach (Advertisement ad in advertisements)
+				{
+					<option value="@ad.advertisement_id">#@ad.advertisement_id - @ad.Position.title</option>
+				}
+			</select>
+			<button type="submit" class="btn btn-sm btn-primary">Apply to advertisement</button>
+		</form>
+	}
+
+	<h3 style="margin: 20px 0 10px;">Interviews</h3>
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+		<thead><tr><th>Interview</th><th>Date</th><th>Attendance</th><th>Decision</th><th>Hiring Date</th></tr></thead>
+		<tbody>
+			@foreach (Candidate_Interview ci in Model.CandidateInterviews)
+			{
+				<tr>
+					<td><a asp-controller="Interview" asp-action="Details" asp-route-id="@ci.interview_id">#@ci.interview_id</a></td>
+					<td>@ci.interview.interview_date.ToString("dd-MMM-yyyy HH:mm")</td>
+					<td>@ci.attendance_status</td>
+					<td>@ci.status</td>
+					<td>@(ci.hiring_date.HasValue ? ci.hiring_date.Value.ToString("dd-MMM-yyyy") : "-")</td>
+				</tr>
+			}
+			@if (Model.CandidateInterviews.Count == 0) { <tr><td colspan="5" style="text-align:center;">No interviews.</td></tr> }
+		</tbody>
+	</table>
+</div>
+
+	<h3 style="margin: 20px 0 10px;">Evaluations</h3>
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+		<thead><tr><th>Interview</th><th>Interviewer</th><th>Total / 50</th><th>Remarks</th><th>Comments</th></tr></thead>
+		<tbody>
+			@foreach (Interview_Evaluation ev in Model.CandidateInterviewsEvalutions)
+			{
+				<tr>
+					<td>#@ev.interview_id</td>
+					<td>@ev.interviewer_name</td>
+					<td>@ev.score.Total</td>
+					<td>@ev.remarks</td>
+					<td>@ev.comments</td>
+				</tr>
+			}
+			@if (Model.CandidateInterviewsEvalutions.Count == 0) { <tr><td colspan="5" style="text-align:center;">No evaluations.</td></tr> }
+		</tbody>
+	</table>
+</div>
+
+	<h3 style="margin: 20px 0 10px;">Blacklist</h3>
+	@if (Model.status == CandidateStatus.Blacklisted)
+	{
+		<form asp-controller="Candidate" asp-action="RemoveBlacklist" method="post" data-confirm="Remove this candidate from the blacklist?">
+			@Html.AntiForgeryToken()
+			<input type="hidden" name="id" value="@Model.cnic" />
+			<button type="submit" class="btn btn-sm btn-secondary">Remove from blacklist</button>
+		</form>
+	}
+	else
+	{
+		<form asp-controller="Candidate" asp-action="Blacklist" method="post" class="inline-form" data-confirm="Blacklist this candidate?">
+			@Html.AntiForgeryToken()
+			<input type="hidden" name="id" value="@Model.cnic" />
+			<input type="text" name="reason" placeholder="Reason" required style="width: 320px;" />
+			<button type="submit" class="btn btn-sm btn-danger">Blacklist</button>
+		</form>
+	}
+</div>

@@ -1,0 +1,88 @@
+@model List<Recruit_Pro.Models.Interview_Evaluation>
+@{ Layout = "_PanelLayout"; ViewData["Title"] = "Interview evaluation"; var interviews=(List<Recruit_Pro.Models.Interview>)ViewBag.Interviews; int? id=ViewBag.InterviewId; }
+<nav class="page-nav" aria-label="Back navigation">
+    @if (id.HasValue)
+    {
+        <a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Back to assigned interviews</a>
+    }
+    else
+    {
+        <a class="back-link" asp-action="Login"><span aria-hidden="true">←</span> Back to interviewer login</a>
+    }
+</nav>
+<h2>Interview evaluation</h2><p>Welcome, @User.Identity?.Name</p><form asp-action="Logout" method="post">@Html.AntiForgeryToken()<button class="btn">Sign out</button></form><form method="get"><select name="interviewId" aria-label="Assigned interview" data-searchable onchange="this.form.requestSubmit()"><option value="">Choose assigned interview</option>@foreach(var i in interviews){<option value="@i.interview_id" selected="@(id==i.interview_id)">@i.position_title — @i.interview_date</option>}</select></form>
+@if(id.HasValue){<a asp-action="Export" asp-route-interviewId="@id" class="btn btn-secondary">Export my evaluations</a><p id="saveStatus" class="notice notice-info" role="status">Changes save automatically.</p><div class="table-scroll panel-score-table" tabindex="0" role="region" aria-label="Interview scores"><table><thead><tr><th>Candidate</th><th>CNIC</th><th>Profile</th><th>Qualification /10</th><th>Experience /10</th><th>Administrative /15</th><th>General knowledge /5</th><th>Appearance /5</th><th>Communication /5</th><th>Total /50</th><th>Remarks</th><th>Comments</th></tr></thead><tbody>
+@foreach(var e in Model){<tr data-cnic="@e.cnic"><td>@e.interviewer_name</td><td>@e.cnic</td><td><a class="btn btn-primary" asp-action="Profile" asp-route-interviewId="@id" asp-route-cnic="@e.cnic">View</a></td>@foreach(var m in new[]{("qualification_marks",e.score.qualification_marks,10),("experience_marks",e.score.experience_marks,10),("administrative_marks",e.score.administrative_marks,15),("general_knowledge_marks",e.score.general_knowledge_marks,5),("physical_appearance_marks",e.score.physical_appearance_marks,5),("communication_marks",e.score.communication_marks,5)}){<td><input aria-label="@m.Item1" type="number" name="score.@m.Item1" min="0" max="@m.Item3" value="@m.Item2" required></td>}<td class="total">@e.score.Total</td><td><select name="remarks" aria-label="Recommendation"><option value="16" selected="@((int)e.remarks==16)">Recommended</option><option value="17" selected="@((int)e.remarks==17)">Not Recommended</option><option value="18" selected="@((int)e.remarks==18)">Decision Pending</option></select></td><td><textarea name="comments" maxlength="1000" aria-label="Comments">@e.comments</textarea></td></tr>}
+</tbody></table></div><form id="token">@Html.AntiForgeryToken()</form><button id="final" type="button" data-confirm="Finalize the evaluations for this interview?" data-confirm-action="Finalize evaluations" class="btn btn-primary">Final save</button>}
+@section Scripts {
+<script>
+const saveStatus = document.querySelector('#saveStatus');
+const scoreRows = [...document.querySelectorAll('tr[data-cnic]')];
+const finalButton = document.querySelector('#final');
+let saveQueue = Promise.resolve();
+
+function showSaveStatus(message, kind = 'info') {
+    saveStatus.textContent = message;
+    saveStatus.className = `notice notice-${kind}`;
+}
+
+function requestData() {
+    const data = new FormData();
+    data.set('__RequestVerificationToken', document.querySelector('#token input').value);
+    return data;
+}
+
+async function send(url, data) {
+    const response = await fetch(url, { method: 'POST', body: data });
+    if (response.redirected || response.status === 403) {
+        throw new Error('Access expired. Sign in again before saving.');
+    }
+    if (!response.ok) throw new Error('The changes could not be saved. Try again.');
+}
+
+async function save(row) {
+    const data = requestData();
+    data.set('interview_id', '@id');
+    data.set('cnic', row.dataset.cnic);
+    let total = 0;
+
+    for (const field of row.querySelectorAll('input, select, textarea')) {
+        if (!field.checkValidity()) throw new Error('Check the score limits and the comment length.');
+        data.set(field.name, field.value);
+        if (field.type === 'number') total += Number(field.value);
+    }
+
+    await send('@Url.Action("Save")', data);
+    row.querySelector('.total').textContent = total;
+}
+
+for (const row of scoreRows) {
+    row.addEventListener('change', () => {
+        showSaveStatus('Saving…');
+        saveQueue = saveQueue.then(() => save(row))
+            .then(() => showSaveStatus('Saved', 'success'))
+            .catch(error => showSaveStatus(error.message, 'error'));
+    });
+}
+
+finalButton?.addEventListener('click', async () => {
+    const scores = document.querySelector('.panel-score-table');
+    finalButton.disabled = true;
+    scores.inert = true;
+    showSaveStatus('Finalizing evaluations…');
+    try {
+        await saveQueue;
+        for (const row of scoreRows) await save(row);
+        const data = requestData();
+        data.set('interviewId', '@id');
+        await send('@Url.Action("FinalizeSheet")', data);
+        showSaveStatus('Final save completed', 'success');
+    } catch (error) {
+        showSaveStatus(error.message, 'error');
+    } finally {
+        scores.inert = false;
+        finalButton.disabled = false;
+    }
+});
+</script>
+}

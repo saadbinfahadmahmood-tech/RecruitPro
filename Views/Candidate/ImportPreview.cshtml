@@ -1,0 +1,169 @@
+﻿@model ImportPreviewViewModel
+@{
+    ViewData["BackController"] = "Candidate";
+    ViewData["BackAction"] = "Import";
+    ViewData["BackLabel"] = "Back to candidate import";
+    ViewData["Title"] = "Import Preview";
+    ImportReport rep = Model.Report;
+    List<string> levels = new List<string>();
+    foreach (QualificationOption q0 in Model.QualificationOptions)
+    {
+        if (!levels.Contains(q0.Level)) levels.Add(q0.Level);
+    }
+}
+<style>
+    .imp-wrap { padding-top: 16px; }
+    .imp-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+    .imp-stat { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 18px; min-width: 150px; }
+    .imp-stat b { display: block; font-size: 1.5rem; font-family: 'Syne', sans-serif; }
+    .imp-stat span { color: var(--text-secondary); font-size: .85rem; }
+    .imp-section { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 16px; }
+    .imp-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .imp-table th, .imp-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .imp-table select { max-width: 380px; width: 100%; padding: 6px; }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: .78rem; font-weight: 600; color: #fff; }
+    .tag-new { background: var(--success); } .tag-existing { background: var(--accent); }
+    .tag-skip { background: var(--text-muted); } .tag-error { background: var(--danger); }
+    .msg-err { color: var(--danger); } .msg-warn { color: #b36b00; }
+    .imp-actions { display: flex; gap: 12px; margin: 16px 0; }
+</style>
+
+<div class="imp-wrap">
+    <h2>Import Preview</h2>
+    <p>File <b>@Model.FileName</b> &rarr; Advertisement <b>#@rep.AdvertisementId - @rep.AdvertisementTitle</b>. <em>Nothing has been saved yet.</em></p>
+
+    <div class="imp-stats">
+        <div class="imp-stat"><b>@rep.Rows.Count</b><span>Rows read</span></div>
+        <div class="imp-stat"><b>@rep.Count(ImportOutcome.NewCandidate)</b><span>New candidates</span></div>
+        <div class="imp-stat"><b>@rep.Count(ImportOutcome.ExistingCandidate)</b><span>Existing (application only)</span></div>
+        <div class="imp-stat"><b>@rep.Count(ImportOutcome.AlreadyApplied)</b><span>Already applied</span></div>
+        <div class="imp-stat"><b>@rep.Count(ImportOutcome.DuplicateInFile)</b><span>Duplicates in file</span></div>
+        <div class="imp-stat"><b>@rep.Count(ImportOutcome.Error)</b><span>Rows with errors (skipped)</span></div>
+        <div class="imp-stat"><b>@rep.RowsWithWarnings</b><span>Rows with warnings</span></div>
+    </div>
+
+    <form asp-controller="Candidate" asp-action="ImportConfirm" method="post">
+        <input type="hidden" name="advertisementId" value="@rep.AdvertisementId" />
+        <input type="hidden" name="token" value="@Model.Token" />
+
+        @if (rep.UnmappedDegrees.Count > 0)
+        {
+            <div class="imp-section">
+                <h3>Degrees not in your qualification list (@rep.UnmappedDegrees.Count)</h3>
+                <p style="margin:6px 0 12px;">
+                    The degree text is always saved exactly as the candidate typed it. Choosing a match also files the candidate's degree under a
+                    qualification, and the choice is <b>remembered</b> so the same text is matched automatically next time.
+                    Leave "Keep unclassified" if you don't want to classify it.
+                </p>
+                @if (!string.IsNullOrEmpty(Model.AiMessage))
+                {
+                    <p class="msg-warn" style="margin-bottom:10px;">@Model.AiMessage</p>
+                }
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table class="imp-table">
+                    <thead><tr><th>Degree in sheet</th><th>Used</th><th>Import as</th></tr></thead>
+                    <tbody>
+                    @foreach (UnmappedDegree u in rep.UnmappedDegrees)
+                    {
+                        <tr>
+                            <td>@u.Text<input type="hidden" name="degreeKeys" value="@u.Key" /></td>
+                            <td>@u.Count x</td>
+                            <td>
+                                <select name="degreeChoices" class="deg-choice" onchange="toggleNew(this)" data-searchable aria-label="Qualification match">
+                                    <option value="0" selected="@(u.SuggestedId == null && u.SuggestedNewName == null)">Keep unclassified (title only)</option>
+                                    <option value="-1">Skip this degree</option>
+                                    <option value="new" selected="@(u.SuggestedId == null && u.SuggestedNewName != null)">Create a new qualification...</option>
+                                    @foreach (string level in levels)
+                                    {
+                                        <optgroup label="@level">
+                                            @foreach (QualificationOption q in Model.QualificationOptions)
+                                            {
+                                                if (q.Level == level)
+                                                {
+                                                    <option value="@q.Id" selected="@(u.SuggestedId == q.Id)">@q.Name</option>
+                                                }
+                                            }
+                                        </optgroup>
+                                    }
+                                </select>
+                                @if (u.SuggestedId != null)
+                                {
+                                    <div class="msg-warn">AI suggestion. @u.Reason</div>
+                                }
+                                else if (u.SuggestedNewName != null)
+                                {
+                                    <div class="msg-warn">AI: no existing match. @u.Reason</div>
+                                }
+                                <div class="newbox" style="display:none; margin-top:6px;">
+                                    <input type="text" name="newNames" value="@u.SuggestedNewName" placeholder="New qualification name" style="width:100%; max-width:380px; padding:6px;" />
+                                    <select name="newLevels" style="margin-top:4px;">
+                                        @foreach (LookupOption l in Model.Levels)
+                                        {
+                                            <option value="@l.Id" selected="@(u.SuggestedLevelId == l.Id)">@l.Name</option>
+                                        }
+                                    </select>
+                                    <select name="newAreas" style="margin-top:4px;" data-searchable aria-label="Qualification area">
+                                        @foreach (LookupOption ar in Model.Areas)
+                                        {
+                                            <option value="@ar.Id" selected="@(u.SuggestedAreaId == ar.Id)">@ar.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+</div>
+            </div>
+            <script>
+                function toggleNew(sel) {
+                    var box = sel.closest('td').querySelector('.newbox');
+                    box.style.display = (sel.value === 'new') ? 'block' : 'none';
+                }
+                document.querySelectorAll('.deg-choice').forEach(function (s) { toggleNew(s); });
+            </script>
+        }
+
+        <div class="imp-actions">
+            @if (rep.ImportableRows > 0)
+            {
+                <button type="submit" class="btn btn-primary">Confirm import of @rep.ImportableRows candidate(s)</button>
+            }
+            <a asp-controller="Candidate" asp-action="Import" asp-route-advertisementId="@rep.AdvertisementId" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+
+    <div class="imp-section" style="overflow-x:auto;">
+        <h3>Row details</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table class="imp-table">
+            <thead><tr><th>Row</th><th>CNIC</th><th>Name</th><th>Result</th><th>Qual.</th><th>Exp.</th><th>Eligibility</th><th>Notes</th></tr></thead>
+            <tbody>
+            @foreach (ImportRowResult row in rep.Rows)
+            {
+                string tagClass = "tag-skip"; string label = "Skipped";
+                if (row.Outcome == ImportOutcome.NewCandidate) { tagClass = "tag-new"; label = "New candidate"; }
+                else if (row.Outcome == ImportOutcome.ExistingCandidate) { tagClass = "tag-existing"; label = "Existing candidate"; }
+                else if (row.Outcome == ImportOutcome.AlreadyApplied) { label = "Already applied"; }
+                else if (row.Outcome == ImportOutcome.DuplicateInFile) { label = "Duplicate in file"; }
+                else if (row.Outcome == ImportOutcome.Error) { tagClass = "tag-error"; label = "Error"; }
+                <tr>
+                    <td>@row.RowNumber</td>
+                    <td>@row.Cnic</td>
+                    <td>@row.Name</td>
+                    <td><span class="tag @tagClass">@label</span></td>
+                    <td>@row.QualificationsFound</td>
+                    <td>@row.ExperiencesFound</td>
+                    <td>@row.Eligibility</td>
+                    <td>
+                        @foreach (string e in row.Errors) { <div class="msg-err">@e</div> }
+                        @foreach (string w in row.Warnings) { <div class="msg-warn">@w</div> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+</div>
+    </div>
+</div>

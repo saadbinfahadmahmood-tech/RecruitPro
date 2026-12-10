@@ -1,0 +1,49 @@
+﻿@using Recruit_Pro.Models
+@model Position
+@{
+	ViewData["Title"] = "Position Details";
+}
+<div class="upperbox">
+	<div class="left">
+		<h2>@Model.title</h2>
+		<p>@Model.department</p>
+	</div>
+	<div class="right">
+		<div>
+			<a asp-controller="Position" asp-action="Edit" asp-route-id="@Model.position_id" class="btn btn-primary">Edit</a>
+
+		</div>
+	</div>
+</div>
+<div class="lowerbox details">
+	<div class="details-grid">
+		<div><span>Status</span>@Model.status</div>
+		<div><span>Gender</span>@(Model.gender.HasValue ? Model.gender.Value.ToString() : "-")</div>
+		<div><span>Domicile</span>@(string.IsNullOrEmpty(Model.domicile) ? "-" : Model.domicile)</div>
+		<div><span>Scale</span>@(string.IsNullOrEmpty(Model.scale) ? "-" : Model.scale)</div>
+		<div><span>Salary</span>@(Model.starting_salary.HasValue ? Model.starting_salary.Value.ToString("N0") : "-") to @(Model.maximum_salary.HasValue ? Model.maximum_salary.Value.ToString("N0") : "-")</div>
+		<div><span>Age</span>@(Model.minimum_age.HasValue ? Model.minimum_age.Value.ToString() : "-") to @(Model.maximum_age.HasValue ? Model.maximum_age.Value.ToString() : "-")</div>
+		<div class="wide"><span>Description</span>@Model.description</div>
+		<div class="wide"><span>Responsibilities</span>@Model.responsibilities</div>
+		<div class="wide"><span>Remarks</span>@Model.remarks</div>
+		<div class="wide"><span>Locations</span>@(Model._locations.Count > 0 ? string.Join(", ", Model._locations) : "-")@(Model._provinces.Count > 0 ? " (" + string.Join(", ", Model._provinces) + ")" : "")</div>
+		<div class="wide">
+			<span>Required Qualifications</span>
+			@if (Model.Qualifications.Count == 0) { @:-
+			}
+			@foreach (Qualification q in Model.Qualifications)
+			{
+				<div>@q.qualification <small>(@q.qualification_level - @q.qualification_area)</small></div>
+			}
+		</div>
+		<div class="wide">
+			<span>Required Experience</span>
+			@if (Model.Experiences.Count == 0) { @:-
+			}
+			@foreach (Experience e in Model.Experiences)
+			{
+				<div>@e.experience_years year(s)@(string.IsNullOrEmpty(e.experience_area) ? "" : " in " + e.experience_area)</div>
+			}
+		</div>
+	</div>
+</div>

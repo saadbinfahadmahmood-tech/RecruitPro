@@ -1,0 +1,184 @@
+is_global = true
+build_property.TargetFramework = net10.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = Recruit_Pro
+build_property.RootNamespace = Recruit_Pro
+build_property.ProjectDir = D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 10.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Advertisement/AdvertisementDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWR2ZXJ0aXNlbWVudFxBZHZlcnRpc2VtZW50RGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Advertisement/AdvertisementForm.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWR2ZXJ0aXNlbWVudFxBZHZlcnRpc2VtZW50Rm9ybS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Advertisement/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWR2ZXJ0aXNlbWVudFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Attendance/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXR0ZW5kYW5jZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Authentications/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aGVudGljYXRpb25zXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Candidate/CandidateDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FuZGlkYXRlXENhbmRpZGF0ZURldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Candidate/CandidateForm.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FuZGlkYXRlXENhbmRpZGF0ZUZvcm0uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Candidate/Import.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FuZGlkYXRlXEltcG9ydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Candidate/ImportPreview.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FuZGlkYXRlXEltcG9ydFByZXZpZXcuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Candidate/ImportResult.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FuZGlkYXRlXEltcG9ydFJlc3VsdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Candidate/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ2FuZGlkYXRlXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Dashboard/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGFzaGJvYXJkXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Dashboard/Status.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGFzaGJvYXJkXFN0YXR1cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Evaluation/EvaluationForm.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXZhbHVhdGlvblxFdmFsdWF0aW9uRm9ybS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Evaluation/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXZhbHVhdGlvblxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Experience/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXhwZXJpZW5jZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Interviewer/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW50ZXJ2aWV3ZXJcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Interviewer/InterviewerForm.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW50ZXJ2aWV3ZXJcSW50ZXJ2aWV3ZXJGb3JtLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Interview/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW50ZXJ2aWV3XEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Interview/InterviewDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW50ZXJ2aWV3XEludGVydmlld0RldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Interview/InterviewForm.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW50ZXJ2aWV3XEludGVydmlld0Zvcm0uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/LegacyImport/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTGVnYWN5SW1wb3J0XEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Panel/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFuZWxcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Panel/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFuZWxcTG9naW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Panel/Profile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGFuZWxcUHJvZmlsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Position/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUG9zaXRpb25cSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Position/PositionDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUG9zaXRpb25cUG9zaXRpb25EZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Position/PositionForm.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUG9zaXRpb25cUG9zaXRpb25Gb3JtLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Screening/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2NyZWVuaW5nXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Screening/_FilterRow.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2NyZWVuaW5nXF9GaWx0ZXJSb3cuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Shared/_Alerts.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BbGVydHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Shared/_BackLink.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9CYWNrTGluay5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Shared/_ConfirmDialog.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Db25maXJtRGlhbG9nLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Shared/_PanelLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9QYW5lbExheW91dC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Shared/_SelectionTable.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TZWxlY3Rpb25UYWJsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/Recruit Pro/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-ye59md44eo

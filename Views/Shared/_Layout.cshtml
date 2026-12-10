@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>@(ViewData["Title"] ?? ViewContext.RouteData.Values["controller"]) · Recruit Pro</title>
+	<link rel="stylesheet" href="~/lib/tom-select/tom-select.default.min.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+	@await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+	<div class="container">
+		<aside class="sidebar hide" id="sidebar" hidden>
+
+			<div class="sidebar-header">
+				<img class="brand-logo" src="~/assets/Recruit%20Pro.png" alt="Recruit Pro" />
+				<!-- CLOSE BUTTON -->
+				<button type="button" class="close-btn" id="closeBtn" aria-label="Close navigation">
+					×
+				</button>
+			</div>
+
+			<nav class="nav-links" aria-label="Recruiter navigation">
+				<a asp-controller="Dashboard" asp-action="index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Dashboard", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<rect x="3" y="3" width="7" height="7" rx="1" />
+						<rect x="14" y="3" width="7" height="7" rx="1" />
+						<rect x="3" y="14" width="7" height="7" rx="1" />
+						<rect x="14" y="14" width="7" height="7" rx="1" />
+					</svg>
+					 Dashboard
+				</a>
+				<a asp-controller="Position" asp-action="index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Position", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<rect x="2" y="7" width="20" height="14" rx="2" />
+						<path d="M16 7V5a2 2 0 0 0-4 0v2" />
+						<line x1="12" y1="12" x2="12" y2="16" />
+						<line x1="10" y1="14" x2="14" y2="14" />
+					</svg>
+					 Positions
+				</a>
+				<a asp-controller="Advertisement" asp-action="index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Advertisement", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+					</svg>
+					 Advertisement
+				</a>
+				<a asp-controller="Screening" asp-action="Index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Screening", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+					</svg>
+					Intelligent Screening
+				</a>
+				<a asp-controller="Interview" asp-action="Index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Interview", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<rect x="3" y="4" width="18" height="18" rx="2" />
+						<line x1="16" y1="2" x2="16" y2="6" />
+						<line x1="8" y1="2" x2="8" y2="6" />
+						<line x1="3" y1="10" x2="21" y2="10" />
+					</svg>
+					Interviews
+				</a>
+				<a asp-controller="Interviewer" asp-action="Index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Interviewer", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+						<circle cx="9" cy="7" r="4" />
+					</svg>
+					Interviewers
+				</a>
+				<a asp-controller="Candidate" asp-action="Index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Candidate", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+						<circle cx="9" cy="7" r="4" />
+						<path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+						<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+					</svg>
+					Candidates
+				</a>
+				<a asp-controller="Attendance" asp-action="Index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Attendance", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<polyline points="9 11 12 14 22 4" />
+						<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+					</svg>
+					Attendance
+				</a>
+				<a asp-controller="Evaluation" asp-action="Index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Evaluation", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+					</svg>
+					Evaluation
+				</a>
+				<a asp-controller="Experience" asp-action="Index" aria-current="@(string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Experience", StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M12 8v4l3 3" />
+						<circle cx="12" cy="12" r="10" />
+					</svg>
+					Experience Calculator
+				</a>
+              
+                <a asp-controller="LegacyImport" asp-action="Index" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "LegacyImport" ? "page" : null)">
+                    Legacy data import
+                </a>
+			</nav>
+
+		</aside>
+
+		<button type="button" class="sidebar-scrim" id="sidebarScrim" aria-label="Close navigation" tabindex="-1" hidden></button>
+		<main class="main-content">
+			<!-- TOPBAR -->
+			<header class="topbar">
+				<button type="button" class="btn btn-secondary" id="menuBtn" aria-controls="sidebar" aria-expanded="false">
+					☰ Menu
+				</button>
+
+				<form asp-controller="Authentications" asp-action="Logout" method="post">
+					@Html.AntiForgeryToken()
+					<button type="submit" class="btn btn-primary" id="logoutbutton">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+							<circle cx="9" cy="7" r="4" />
+						</svg>
+						Sign out
+					</button>
+				</form>
+                 
+                    
+			</header>
+			<section class="content">
+				<partial name="_BackLink" />
+				<partial name="_Alerts" />
+				@RenderBody()
+			</section>
+		</main>
+	</div>
+
+	<partial name="_ConfirmDialog" />
+	<script src="~/lib/tom-select/tom-select.complete.min.js" asp-append-version="true" defer></script>
+	<script src="~/js/site.js" asp-append-version="true" defer></script>
+	@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

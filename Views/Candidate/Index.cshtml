@@ -1,0 +1,78 @@
+﻿@using Recruit_Pro.Models;
+@model List<Candidate>
+<div class="card upperbox">
+    <div class="left">
+        <h2>Candidate</h2>
+        <p>Manage Candidates </p>
+    </div>
+    <div class="right">
+        <div>
+            <a asp-controller="Candidate" asp-action="Create" class="btn btn-primary" style="margin-right: 15px;">Add Candidate</a>
+            <a asp-controller="Candidate" asp-action="Import" class="btn btn-primary" style="margin-right: 15px;">Import Candidates</a>
+            <a asp-controller="Candidate" asp-action="Export" asp-route-search="@ViewBag.Search" class="btn btn-secondary">Export</a>
+                    <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Import legacy data</a>
+        </div>
+        <div class="table-search">
+            <form asp-controller="Candidate" asp-action="Index" method="get">
+                <input type="search" placeholder="Search" name="search" value="@ViewBag.Search" class="search-input" aria-label="Search candidate records" />
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+<div class="card lowerbox">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+        <thead>
+            <tr>
+                <th>Sr.</th>
+                <th>Name</th>
+                <th>CNIC</th>
+                <th>Domicile</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th style="text-align: center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if(Model != null && Model.Count > 0)
+            {
+                int srNo = 1;
+                foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@srNo</td>
+                        <td>@c.name</td>
+                        <td>@c.cnic</td>
+                        <td>@c.domicile</td>
+                        <td>@(c.CandidateCell.Count > 0 ? c.CandidateCell[0] : "-")</td>
+                        <td>@c.email</td>
+                        <td>@c.status</td>
+                        <td>
+                            <div class="row-actions"><a class="btn btn-secondary btn-sm" asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@c.cnic">Export profile</a>
+                                <a asp-controller="Candidate" asp-action="Details" asp-route-id="@c.cnic" class="btn btn-sm btn-secondary">View</a>
+                                <a asp-controller="Candidate" asp-action="Edit" asp-route-id="@c.cnic" class="btn btn-sm btn-secondary">Edit</a>
+
+                                <form asp-controller="Candidate" asp-action="Delete" method="post" data-confirm="Delete this candidate?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@c.cnic" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    srNo++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" style="text-align: center;">No candidates found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+</div>

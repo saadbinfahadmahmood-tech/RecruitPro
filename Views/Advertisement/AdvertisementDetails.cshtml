@@ -1,0 +1,76 @@
+﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models.enums__for_handling_lookups_
+@model Advertisement
+@{
+	ViewData["Title"] = "Advertisement Details";
+}
+<div class="upperbox">
+	<div class="left">
+		<h2>@Model.Position.title</h2>
+		<p>Advertisement #@Model.advertisement_id</p>
+	</div>
+	<div class="right">
+		<div>
+			<a asp-controller="Screening" asp-action="Index" asp-route-advertisementId="@Model.advertisement_id" class="btn btn-primary">Screening</a>
+			<a asp-controller="Candidate" asp-action="Import" asp-route-advertisementId="@Model.advertisement_id" class="btn btn-primary">Import</a>
+			<a asp-controller="Interview" asp-action="Create" asp-route-advertisementId="@Model.advertisement_id" class="btn btn-primary">Schedule Interview</a>
+			<a asp-action="ExportApplicants" asp-route-id="@Model.advertisement_id" class="btn btn-secondary">Export applicants</a>
+            <a asp-controller="Advertisement" asp-action="Edit" asp-route-id="@Model.advertisement_id" class="btn btn-secondary">Edit</a>
+
+		</div>
+	</div>
+</div>
+<div class="lowerbox details">
+	<div class="details-grid">
+		<div><span>Position</span><a asp-controller="Position" asp-action="Details" asp-route-id="@Model.Position.position_id">@Model.Position.title</a></div>
+		<div><span>IPL</span>@Model.ipl</div>
+		<div><span>Posted Date</span>@Model.posted_date.ToString("dd-MMM-yyyy")</div>
+		<div><span>Expiry Date</span>@Model.expiry_date.ToString("dd-MMM-yyyy")</div>
+		<div class="wide"><span>Hiring Criteria</span>@Model.hiring_criteria</div>
+		<div class="wide"><span>Remarks</span>@Model.remarks</div>
+		<div class="wide">
+			<span>Interviews</span>
+			@if (Model.Interviews.Count == 0) { @:-
+			}
+			@foreach (Interview i in Model.Interviews)
+			{
+				<div><a asp-controller="Interview" asp-action="Details" asp-route-id="@i.interview_id">Interview #@i.interview_id - @i.interview_date.ToString("dd-MMM-yyyy HH:mm")</a></div>
+			}
+		</div>
+	</div>
+
+	<h3 style="margin: 20px 0 10px;">Applications (@Model.Applications.Count)</h3>
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+		<thead>
+			<tr>
+				<th>Sr.</th>
+				<th>Candidate</th>
+				<th>CNIC</th>
+				<th>Applied</th>
+				<th>Eligibility</th>
+				<th>Comments</th>
+			</tr>
+		</thead>
+		<tbody>
+			@{ int sr = 1; }
+			@foreach (Application a in Model.Applications)
+			{
+				<tr>
+					<td>@sr</td>
+					<td><a asp-controller="Candidate" asp-action="Details" asp-route-id="@a.cnic">@a.candidate_name</a><br /><a asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@a.cnic">Export profile</a></td>
+					<td>@a.cnic</td>
+					<td>@a.applied_date.ToString("dd-MMM-yyyy")</td>
+					<td><span class="badge @(a.eligibility == ApplicationEligibility.Eligible ? "badge-success" : a.eligibility == ApplicationEligibility.InEligible ? "badge-danger" : "badge-warning")">@a.eligibility</span></td>
+					<td>@a.comments_from_hr</td>
+				</tr>
+				sr++;
+			}
+			@if (Model.Applications.Count == 0)
+			{
+				<tr><td colspan="6" style="text-align: center;">No applications yet.</td></tr>
+			}
+		</tbody>
+	</table>
+</div>
+</div>

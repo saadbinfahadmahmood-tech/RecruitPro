@@ -1,0 +1,38 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Dashboard";
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var targetController = controller;
+    var targetAction = "Index";
+    var label = $"Back to {controller.ToLowerInvariant()} list";
+    var routeValues = new Dictionary<string, string>();
+
+    if (ViewData["BackLabel"] is string backLabel)
+    {
+        targetController = ViewData["BackController"] as string ?? controller;
+        targetAction = ViewData["BackAction"] as string ?? "Index";
+        label = backLabel;
+        if (ViewData["BackRoute"] is Dictionary<string, string> backRoute)
+        {
+            routeValues = backRoute;
+        }
+    }
+    else if (controller == "Dashboard")
+    {
+        targetController = "Authentications";
+        label = "Back to recruiter login";
+    }
+    else if (action == "Index")
+    {
+        targetController = "Dashboard";
+        label = "Back to dashboard";
+    }
+    else if (controller == "Candidate")
+    {
+        label = "Back to candidates";
+    }
+}
+<nav class="page-nav" aria-label="Back navigation">
+    <a class="back-link" asp-controller="@targetController" asp-action="@targetAction" asp-all-route-data="@routeValues">
+        <span aria-hidden="true">←</span> @label
+    </a>
+</nav>

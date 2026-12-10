@@ -1,0 +1,96 @@
+﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models.enums__for_handling_lookups_
+@model Interview?
+@{
+	ViewData["Title"] = "Evaluation";
+	List<Interview> interviews = ViewBag.Interviews;
+    ViewData["BackController"] = "Interview";
+    ViewData["BackLabel"] = "Back to interviews";
+    if (Model != null)
+    {
+        ViewData["BackAction"] = "Details";
+        ViewData["BackLabel"] = "Back to interview details";
+        ViewData["BackRoute"] = new Dictionary<string, string> { ["id"] = Model.interview_id.ToString() };
+    }
+}
+<div class="card upperbox">
+	<div class="left">
+		<h2>Evaluation</h2>
+		<p>Interview marks, ranking and final decision</p>
+	</div>
+	<div class="right">
+        <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Import legacy evaluations</a>
+		<form asp-controller="Evaluation" asp-action="Index" method="get" class="inline-form">
+			<select name="interviewId" style="width: 380px;" data-searchable aria-label="Interview">
+				<option value="0">- select interview -</option>
+				@foreach (Interview i in interviews)
+				{
+					<option value="@i.interview_id" selected="@(Model != null && Model.interview_id == i.interview_id)">#@i.interview_id - @i.position_title (@i.interview_date.ToString("dd-MMM-yyyy HH:mm"))</option>
+				}
+			</select>
+			<button type="submit" class="btn btn-primary">Show</button>
+		</form>
+	</div>
+</div>
+@if (Model != null)
+{
+    var eligible = Model.CandidatesInterviews.Count(candidate => candidate.eligibility == ApplicationEligibility.Eligible);
+    var ineligible = Model.CandidatesInterviews.Count(candidate => candidate.eligibility == ApplicationEligibility.InEligible);
+    var pending = Model.CandidatesInterviews.Count - eligible - ineligible;
+    <section class="lowerbox evaluation-summary" aria-label="Candidate eligibility totals">
+        <dl>
+            <div><dt>Total candidates</dt><dd>@Model.CandidatesInterviews.Count</dd></div>
+            <div><dt>Eligible</dt><dd>@eligible</dd></div>
+            <div><dt>Ineligible</dt><dd>@ineligible</dd></div>
+            <div><dt>Pending review</dt><dd>@pending</dd></div>
+        </dl>
+        <a asp-action="Export" asp-route-interviewId="@Model.interview_id" class="btn btn-primary">Export evaluations</a>
+    </section>
+
+	<div class="lowerbox details">
+		<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+			<thead><tr><th>Rank</th><th>Candidate</th><th>HR eligibility</th><th>Attendance</th><th>Evaluations</th><th>Avg. marks / 50</th><th>Decision</th><th>Actions</th></tr></thead>
+			<tbody>
+				@{ int rank = 1; }
+				@foreach (Candidate_Interview ci in Model.CandidatesInterviews)
+				{
+					<tr>
+						<td>@(ci.evaluations_count > 0 ? rank.ToString() : "-")</td>
+						<td><a asp-controller="Candidate" asp-action="Details" asp-route-id="@ci.cnic">@ci.candidate_name</a><br /><small>@ci.cnic</small><br />
+                            <a asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@ci.cnic">Export profile</a>
+                        </td>
+						<td>@Recruit_Pro.Business_Logic_Layer.RecruitmentReports.Eligibility(ci.eligibility)</td>
+                        <td>@ci.attendance_status</td>
+						<td>@ci.evaluations_count of @Model.interviewers.Count</td>
+						<td>@(ci.evaluations_count > 0 ? ci.total_marks.ToString() : "-")</td>
+						<td><span class="badge @(ci.status == "Hired" ? "badge-success" : ci.status == "Rejected" ? "badge-danger" : "badge-warning")">@ci.status</span></td>
+						<td>
+							<div style="display:flex; gap:5px; flex-wrap: wrap;">
+								<a asp-controller="Evaluation" asp-action="Evaluate" asp-route-interviewId="@Model.interview_id" asp-route-cnic="@ci.cnic" class="btn btn-sm btn-primary">Evaluate</a>
+								<form asp-controller="Evaluation" asp-action="Decision" method="post" class="inline-form">
+									@Html.AntiForgeryToken()
+									<input type="hidden" name="interviewId" value="@Model.interview_id" />
+									<input type="hidden" name="cnic" value="@ci.cnic" />
+									<select name="status" style="width: 110px; height: 34px;">
+										<option value="Pending" selected="@(ci.status == "Pending")">Pending</option>
+										<option value="Hired" selected="@(ci.status == "Hired")">Hired</option>
+										<option value="Rejected" selected="@(ci.status == "Rejected")">Rejected</option>
+									</select>
+									<input type="date" name="hiringDate" title="Hiring date (for Hired)" value="@(ci.hiring_date.HasValue ? ci.hiring_date.Value.ToString("yyyy-MM-dd") : DateTime.Today.ToString("yyyy-MM-dd"))" style="width: 140px; height: 34px;" />
+									<button type="submit" class="btn btn-sm btn-secondary">Save</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+					if (ci.evaluations_count > 0) { rank++; }
+				}
+				@if (Model.CandidatesInterviews.Count == 0)
+				{
+					<tr><td colspan="8" style="text-align:center;">No candidates in this interview.</td></tr>
+				}
+			</tbody>
+		</table>
+</div>
+	</div>
+}

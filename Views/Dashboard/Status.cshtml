@@ -1,0 +1,22 @@
+@model int
+@{
+    Layout = "_PanelLayout";
+    ViewData["Title"] = "Request status";
+    var (title, message) = Model switch
+    {
+        400 => ("Request could not be verified", "Return to the page and refresh it before trying again."),
+        403 => ("Access denied", "Your account does not have access to this page or action."),
+        404 => ("Page not found", "The page or record may have moved or been removed."),
+        405 => ("Action unavailable", "Return to the page to use the available actions."),
+        413 => ("File is too large", "Choose a smaller file and try again."),
+        429 => ("Too many attempts", "Wait a minute before trying to sign in again."),
+        _ => ("Something went wrong", "Try again in a moment.")
+    };
+}
+<section class="notice notice-error" role="alert">
+    <div><h1>@title</h1><p>@message</p></div>
+</section>
+<nav class="page-nav" aria-label="Back navigation">
+    <a class="back-link" asp-controller="Dashboard" asp-action="Index">← Recruiter dashboard</a>
+    <a class="back-link" asp-controller="Panel" asp-action="Index">Interviewer portal</a>
+</nav>

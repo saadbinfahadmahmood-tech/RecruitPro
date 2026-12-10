@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Recruit_Pro</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Data Access Layer\NewFolder\**" />
+    <Content Remove="Data Access Layer\NewFolder\**" />
+    <EmbeddedResource Remove="Data Access Layer\NewFolder\**" />
+    <None Remove="Data Access Layer\NewFolder\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Business Logic Layer\" />
+    <Folder Include="wwwroot\assets\" />
+  </ItemGroup>
+
+</Project>

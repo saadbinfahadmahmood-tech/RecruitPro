@@ -1,0 +1,35 @@
+@using Recruit_Pro.Business_Logic_Layer
+@model ScreeningFilter
+<div class="screen-filter-row" data-screen-filter-row>
+    <label>
+        <span>Candidate field</span>
+        <select data-filter-part="Field" data-searchable aria-label="Candidate field">
+            <option value="">Choose a field</option>
+            @foreach (var group in ScreeningFilters.Fields.GroupBy(field => field.Group))
+            {
+                <optgroup label="@group.Key">
+                    @foreach (var field in group)
+                    {
+                        <option value="@field.Key" data-type="@field.Type" selected="@(Model.Field == field.Key)">@field.Label</option>
+                    }
+                </optgroup>
+            }
+        </select>
+    </label>
+    <label>
+        <span>Comparison</span>
+        <select data-filter-part="Operator">
+            <option value="contains" selected="@(Model.Operator == "contains")">Contains</option>
+            <option value="equals" selected="@(Model.Operator == "equals")">Equals</option>
+            <option value="minimum" data-text="At least" data-date="On or after" selected="@(Model.Operator == "minimum")">At least</option>
+            <option value="maximum" data-text="At most" data-date="On or before" selected="@(Model.Operator == "maximum")">At most</option>
+            <option value="present" selected="@(Model.Operator == "present")">Has a value</option>
+            <option value="missing" selected="@(Model.Operator == "missing")">Is blank</option>
+        </select>
+    </label>
+    <label>
+        <span>Value</span>
+        <input type="text" maxlength="300" step="any" value="@Model.Value" data-filter-part="Value" />
+    </label>
+    <button type="button" class="btn btn-secondary" data-remove-filter>Remove</button>
+</div>

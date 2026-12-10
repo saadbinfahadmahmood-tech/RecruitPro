@@ -1,0 +1,69 @@
+﻿@using Recruit_Pro.Data_Access_Layer;
+@using Recruit_Pro.Models
+@model Advertisement
+@{
+	bool isEdit = Model != null && Model.advertisement_id > 0;
+	bool hasData = Model != null;
+	int selectedPosition = (hasData && Model!.Position != null) ? Model.Position.position_id : 0;
+}
+
+<div class=" upperbox">
+	<div class="left">
+		@if (!isEdit)
+		{
+			<h2>Add Advertisement</h2>
+		}
+		else
+		{
+			<h2>Edit Advertisement</h2>
+		}
+	</div>
+</div>
+<div class=" lowerbox">
+	<form asp-controller="Advertisement" asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="form">
+		@Html.AntiForgeryToken()
+		@if (isEdit)
+		{
+			<input type="hidden" name="advertisement_id" value="@Model!.advertisement_id" />
+		}
+		<div class="form-element">
+			<label for="position_id">Position:</label>
+			<select id="position_id" name="position_id" data-searchable>
+				@foreach (var position in PositionDAL.GetAllPositionsList())
+				{
+					<option value="@position.position_id" selected="@(position.position_id == selectedPosition)">@position.title</option>
+				}
+			</select>
+		</div>
+		<div class="form-element">
+			<label for="posted_date">Posted Date:</label>
+			<input type="date" id="posted_date" name="posted_date" placeholder="Posted Date" value="@(hasData && Model!.posted_date != DateTime.MinValue ? Model.posted_date.ToString("yyyy-MM-dd") : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="expiry_date">Expiry Date:</label>
+			<input type="date" id="expiry_date" name="expiry_date" placeholder="Expiry Date" value="@(hasData && Model!.expiry_date != DateTime.MinValue ? Model.expiry_date.ToString("yyyy-MM-dd") : "")" required />
+		</div>
+
+		
+		<div class="form-element">
+			<label for="ipl">IPL:</label>
+			<input type="text" id="ipl" name="ipl" placeholder="IPL" value="@(hasData ? Model!.ipl : "")" required />
+		</div>
+
+
+		<div class="form-element">
+			<label for="Remarks">Remarks:</label>
+			<textarea style="resize: none;" id="remarks" name="remarks" placeholder="Remarks" rows="5" cols="40">@(hasData ? Model!.remarks : "")</textarea>
+		</div>
+
+		<div class="form-element">
+			<label for="hiring_criteria">Hiring Criteria:</label>
+			<textarea style="resize: none;" id="hiring_criteria" name="hiring_criteria" placeholder="Hiring Criteria" rows="5" cols="40">@(hasData ? Model!.hiring_criteria : "")</textarea>
+		</div>
+		<div class="form-actions">
+			<a asp-action="Index" asp-controller="Advertisement" class="btn btn-secondary">Cancel</a>
+			<button type="submit" class="btn btn-primary">Save</button>
+		</div>
+	</form>
+
+</div>

@@ -1,0 +1,201 @@
+﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Data_Access_Layer
+@model Candidate
+@{
+	bool isEdit = ViewBag.IsEdit == true;
+	bool hasData = Model != null;
+	int selectedGender = hasData ? (int)Model!.gender : 1;
+	int selectedStatus = hasData ? (int)Model!.status : 7;
+	List<Qualification> allQualifications = QualificationDAL.GetAllQualificationsList();
+	string[] divisions = new string[] { "First", "Second", "Third" };
+}
+
+<div class=" upperbox">
+	<div class="left">
+		@if (!isEdit)
+		{
+			<h2>Add Candidate</h2>
+		}
+		else
+		{
+			<h2>Edit Candidate</h2>
+		}
+	</div>
+</div>
+<div class=" lowerbox">
+	<form asp-controller="Candidate" asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="form">
+		@Html.AntiForgeryToken()
+		<div class="form-element">
+			<label for="cnic">CNIC:</label>
+			<input type="text" id="cnic" name="cnic" placeholder="35202-1234567-1" value="@(hasData ? Model!.cnic : "")" readonly="@isEdit" required />
+		</div>
+		<div class="form-element">
+			<label for="name">Name:</label>
+			<input type="text" id="name" name="name" placeholder="Name" value="@(hasData ? Model!.name : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="father_name">Father Name:</label>
+			<input type="text" id="father_name" name="father_name" placeholder="Father Name" value="@(hasData ? Model!.father_name : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="gender">Gender:</label>
+			<select id="gender" name="gender">
+				<option value="1" selected="@(selectedGender == 1)">Male</option>
+				<option value="2" selected="@(selectedGender == 2)">Female</option>
+			</select>
+		</div>
+		<div class="form-element">
+			<label for="dob">Date of Birth:</label>
+			<input type="date" id="dob" name="dob" value="@(hasData && Model!.dob != DateTime.MinValue ? Model.dob.ToString("yyyy-MM-dd") : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="domicile">Domicile:</label>
+			<input type="text" id="domicile" name="domicile" placeholder="Domicile" value="@(hasData ? Model!.domicile : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="religion">Religion:</label>
+			<input type="text" id="religion" name="religion" placeholder="Religion" value="@(hasData ? Model!.religion : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="email">Email:</label>
+			<input type="email" id="email" name="email" placeholder="Email" value="@(hasData ? Model!.email : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="cells">Cell Numbers:</label>
+			<input type="text" id="cells" name="cells" placeholder="03001234567 / 03111234567" value="@(hasData ? string.Join(" / ", Model!.CandidateCell) : "")" />
+		</div>
+		<div class="form-element">
+			<label for="disability">Disability:</label>
+			<input type="text" id="disability" name="disability" placeholder="Disability (if any)" value="@(hasData ? Model!.disability : "")" />
+		</div>
+		<div class="form-element">
+			<label for="address">Address:</label>
+			<textarea style="resize: none;" id="address" name="address" placeholder="Address" rows="5" cols="40" required>@(hasData ? Model!.address : "")</textarea>
+		</div>
+		<div class="form-element">
+			<label for="last_salary">Last Salary:</label>
+			<input type="number" id="last_salary" name="last_salary" min="0" placeholder="Last Salary" value="@(hasData ? Model!.last_salary : null)" />
+		</div>
+		<div class="form-element">
+			<label for="expected_salary">Expected Salary:</label>
+			<input type="number" id="expected_salary" name="expected_salary" min="0" placeholder="Expected Salary" value="@(hasData ? Model!.expected_salary : 0)" required />
+		</div>
+		<div class="form-element">
+			<label for="status">Status:</label>
+			<select id="status" name="status">
+				<option value="7" selected="@(selectedStatus == 7)">Active</option>
+				<option value="8" selected="@(selectedStatus == 8)">Inactive</option>
+				@if (selectedStatus == 9)
+				{
+					<option value="9" selected="selected">Blacklisted</option>
+				}
+			</select>
+		</div>
+		<div class="form-element">
+			<label for="comments">Comments:</label>
+			<textarea style="resize: none;" id="comments" name="comments" placeholder="Comments" rows="5" cols="40">@(hasData ? Model!.comments : "")</textarea>
+		</div>
+
+		<div class="form-element full-row">
+			<label>Qualifications:</label>
+			<div id="qualification-rows">
+				@if (hasData)
+				{
+					foreach (Candidate_Qualification q in Model!.CandidateQualifications)
+					{
+						<div class="row-inline">
+							<input type="text" name="qual_institute" placeholder="Institute" value="@q.institute" style="width: 170px;" />
+							<select name="qual_degree" style="width: 210px; height: 40px;" data-searchable aria-label="Degree">
+								<option value="0">- degree (optional) -</option>
+								@foreach (Qualification dq in allQualifications)
+								{
+									<option value="@dq.qualification_id" selected="@(q.candidate_qualification != null && q.candidate_qualification.qualification_id == dq.qualification_id)">@dq.qualification (@dq.qualification_level)</option>
+								}
+							</select>
+							<input type="text" name="qual_title" placeholder="Degree title as written" value="@q.degree_title" style="width: 170px;" />
+							<input type="date" name="qual_start" title="Start" value="@(q.start_date == DateTime.MinValue ? "" : q.start_date.ToString("yyyy-MM-dd"))" style="width: 140px;" />
+							<input type="date" name="qual_end" title="End" value="@(q.end_date.HasValue ? q.end_date.Value.ToString("yyyy-MM-dd") : "")" style="width: 140px;" />
+							<input type="number" name="qual_percentage" step="0.01" min="0" max="100" placeholder="%" value="@q.percentage" style="width: 80px;" />
+							<select name="qual_division" style="width: 100px; height: 40px;">
+								@foreach (string d in divisions)
+								{
+									<option value="@d" selected="@(q.division == d)">@d</option>
+								}
+							</select>
+							<button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">x</button>
+						</div>
+					}
+				}
+			</div>
+			<button type="button" class="btn btn-sm btn-secondary" id="add-qualification" style="width: fit-content;">+ Add qualification</button>
+		</div>
+
+		<div class="form-element full-row">
+			<label>Experience (leave the end date empty for a current job):</label>
+			<div id="experience-rows">
+				@if (hasData)
+				{
+					foreach (Candidate_Experience e in Model!.CandidateExperiences)
+					{
+						<div class="row-inline">
+							<input type="text" name="exp_designation" placeholder="Designation" value="@e.designation" style="width: 200px;" />
+							<input type="text" name="exp_organization" placeholder="Organization" value="@e.organization" style="width: 220px;" />
+							<input type="date" name="exp_start" title="Start" value="@(e.start_date == DateTime.MinValue ? "" : e.start_date.ToString("yyyy-MM-dd"))" style="width: 150px;" />
+							<input type="date" name="exp_end" title="End" value="@(e.end_date.HasValue ? e.end_date.Value.ToString("yyyy-MM-dd") : "")" style="width: 150px;" />
+							<button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">x</button>
+						</div>
+					}
+				}
+			</div>
+			<button type="button" class="btn btn-sm btn-secondary" id="add-experience" style="width: fit-content;">+ Add experience</button>
+		</div>
+
+		<div class="form-actions">
+			<a asp-action="Index" asp-controller="Candidate" class="btn btn-secondary">Cancel</a>
+			<button type="submit" class="btn btn-primary">Save</button>
+		</div>
+	</form>
+
+</div>
+
+<template id="qualification-template">
+	<div class="row-inline">
+		<input type="text" name="qual_institute" placeholder="Institute" style="width: 170px;" />
+		<select name="qual_degree" style="width: 210px; height: 40px;" data-searchable aria-label="Degree">
+			<option value="0">- degree (optional) -</option>
+			@foreach (Qualification dq in allQualifications)
+			{
+				<option value="@dq.qualification_id">@dq.qualification (@dq.qualification_level)</option>
+			}
+		</select>
+		<input type="text" name="qual_title" placeholder="Degree title as written" style="width: 170px;" />
+		<input type="date" name="qual_start" title="Start" style="width: 140px;" />
+		<input type="date" name="qual_end" title="End" style="width: 140px;" />
+		<input type="number" name="qual_percentage" step="0.01" min="0" max="100" placeholder="%" style="width: 80px;" />
+		<select name="qual_division" style="width: 100px; height: 40px;">
+			<option value="First">First</option>
+			<option value="Second">Second</option>
+			<option value="Third">Third</option>
+		</select>
+		<button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">x</button>
+	</div>
+</template>
+
+@section Scripts {
+	<script>
+		document.getElementById("add-qualification").addEventListener("click", function () {
+			var template = document.getElementById("qualification-template");
+			document.getElementById("qualification-rows").appendChild(template.content.cloneNode(true));
+		});
+		document.getElementById("add-experience").addEventListener("click", function () {
+			var row = document.createElement("div");
+			row.className = "row-inline";
+			row.innerHTML = '<input type="text" name="exp_designation" placeholder="Designation" style="width: 200px;" /> ' +
+				'<input type="text" name="exp_organization" placeholder="Organization" style="width: 220px;" /> ' +
+				'<input type="date" name="exp_start" title="Start" style="width: 150px;" /> ' +
+				'<input type="date" name="exp_end" title="End" style="width: 150px;" /> ' +
+				'<button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">x</button>';
+			document.getElementById("experience-rows").appendChild(row);
+		});
+	</script>
+}

@@ -1,0 +1,54 @@
+@model ImportFormViewModel
+@{
+    ViewData["Title"] = "Import Candidates";
+}
+<style>
+    .imp-box { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; margin-top: 16px; }
+    .imp-box label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .imp-box select, .imp-box input[type=file] { width: 100%; max-width: 520px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-input); }
+    .imp-row { margin-bottom: 18px; }
+    .imp-error { background: #fdecee; border: 1px solid var(--danger); color: var(--danger); padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 16px; }
+    .imp-note { color: var(--text-secondary); font-size: .9rem; line-height: 1.6; }
+    .imp-note li { margin-left: 18px; }
+</style>
+
+<div class="upperbox" style="padding:20px;">
+    <div class="left"><h2>Import Candidates</h2><p>Add applicants from an Excel sheet to an advertisement</p></div>
+</div>
+
+<div class="imp-box">
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="imp-error">@Model.Error</div>
+    }
+    <form asp-controller="Candidate" asp-action="ImportPreview" method="post" enctype="multipart/form-data">
+        <div class="imp-row">
+            <label for="advertisementId">Advertisement</label>
+            <select id="advertisementId" name="advertisementId" required data-searchable>
+                @foreach (ImportAdvertisementInfo ad in Model.Advertisements)
+                {
+                    <option value="@ad.AdvertisementId" selected="@(ad.AdvertisementId == Model.SelectedAdvertisementId)">
+                        #@ad.AdvertisementId - @ad.PositionTitle (@ad.PostedDate.ToString("dd-MMM-yyyy") to @ad.ExpiryDate.ToString("dd-MMM-yyyy")@(string.IsNullOrWhiteSpace(ad.Remarks) ? "" : ", " + (ad.Remarks.Length > 40 ? ad.Remarks.Substring(0, 40) + "..." : ad.Remarks)))
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="imp-row">
+            <label for="excelFile">Excel file (.xlsx)</label>
+            <input type="file" id="excelFile" name="excelFile" accept=".xlsx" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Upload &amp; Preview</button>
+        <a asp-controller="Candidate" asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+
+    <div class="imp-note" style="margin-top:24px;">
+        <strong>How it works</strong>
+        <ul>
+            <li>Step 1 checks the whole sheet and shows what would happen. <em>Nothing is saved yet.</em></li>
+            <li>New CNICs create a candidate (with cell numbers, qualifications, experience) plus an application for the chosen advertisement.</li>
+            <li>CNICs already in the system keep their existing profile; only the application is added. Duplicate applications and blacklisted candidates are skipped.</li>
+            <li>The first row of the sheet must be the header row, in the usual portal export format.
+                <a href="~/templates/Candidate_Import_Sample.xlsx">Download a sample file</a>.</li>
+        </ul>
+    </div>
+</div>

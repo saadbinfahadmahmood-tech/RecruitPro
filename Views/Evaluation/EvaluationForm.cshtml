@@ -1,0 +1,130 @@
+﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models.enums__for_handling_lookups_
+@model Candidate_Interview
+@{
+	ViewData["Title"] = "Evaluate Candidate";
+    ViewData["BackController"] = "Evaluation";
+    ViewData["BackLabel"] = "Back to evaluation";
+    ViewData["BackRoute"] = new Dictionary<string, string> { ["interviewId"] = Model.interview_id.ToString() };
+	Interview interview = ViewBag.Interview;
+	List<Interview_Evaluation> evaluations = ViewBag.Evaluations;
+	int? selectedInterviewer = ViewBag.InterviewerId as int?;
+	Interview_Evaluation? current = null;
+	if (selectedInterviewer.HasValue)
+	{
+		foreach (Interview_Evaluation ev in evaluations)
+		{
+			if (ev.interviewer_id == selectedInterviewer.Value) current = ev;
+		}
+	}
+	int remarksValue = current != null ? (int)current.remarks : 18;
+}
+<div class="upperbox">
+	<div class="left">
+		<h2>@Model.candidate_name</h2>
+		<p>@Model.cnic - Interview #@Model.interview_id (@Model.attendance_status)</p>
+	</div>
+	<div class="right">
+        <a class="btn btn-secondary" asp-action="Export" asp-route-interviewId="@Model.interview_id" asp-route-cnic="@Model.cnic">Export candidate evaluations</a>
+        <a class="btn btn-secondary" asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@Model.cnic">Export candidate profile</a>
+		<div>
+
+		</div>
+	</div>
+</div>
+<div class="lowerbox details">
+	<h3 style="width:100%;">Marks already given</h3>
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<table>
+		<thead><tr><th>Interviewer</th><th>Qual /10</th><th>Exp /10</th><th>Admin /15</th><th>GK /5</th><th>Appearance /5</th><th>Comm /5</th><th>Total /50</th><th>Remarks</th><th></th></tr></thead>
+		<tbody>
+			@foreach (Interview_Evaluation ev in evaluations)
+			{
+				<tr>
+					<td>@ev.interviewer_name</td>
+					<td>@ev.score.qualification_marks</td>
+					<td>@ev.score.experience_marks</td>
+					<td>@ev.score.administrative_marks</td>
+					<td>@ev.score.general_knowledge_marks</td>
+					<td>@ev.score.physical_appearance_marks</td>
+					<td>@ev.score.communication_marks</td>
+					<td><strong>@ev.score.Total</strong></td>
+					<td>@ev.remarks</td>
+					<td>
+						<div style="display:flex; gap:5px;">
+							<a asp-controller="Evaluation" asp-action="Evaluate" asp-route-interviewId="@Model.interview_id" asp-route-cnic="@Model.cnic" asp-route-interviewerId="@ev.interviewer_id" class="btn btn-sm btn-secondary">Edit</a>
+							<form asp-controller="Evaluation" asp-action="DeleteEvaluation" method="post" data-confirm="Delete this evaluation?">
+								@Html.AntiForgeryToken()
+								<input type="hidden" name="evaluationId" value="@ev.evaluation_id" />
+								<input type="hidden" name="interviewId" value="@Model.interview_id" />
+								<input type="hidden" name="cnic" value="@Model.cnic" />
+								<button type="submit" class="btn btn-sm btn-danger">Delete</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+			}
+			@if (evaluations.Count == 0)
+			{
+				<tr><td colspan="10" style="text-align:center;">No evaluations yet.</td></tr>
+			}
+		</tbody>
+	</table>
+</div>
+
+	<h3 style="width:100%; margin-top: 20px;">@(current != null ? "Edit marks" : "Add marks")</h3>
+	<form asp-controller="Evaluation" asp-action="Save" method="post" class="form">
+		@Html.AntiForgeryToken()
+		<input type="hidden" name="interview_id" value="@Model.interview_id" />
+		<input type="hidden" name="cnic" value="@Model.cnic" />
+		<div class="form-element">
+			<label for="interviewer_id">Interviewer:</label>
+			<select id="interviewer_id" name="interviewer_id" data-searchable>
+				@foreach (Interviewer i in interview.interviewers)
+				{
+					<option value="@i.interviewer_id" selected="@(selectedInterviewer.HasValue && selectedInterviewer.Value == i.interviewer_id)">@i.name</option>
+				}
+			</select>
+		</div>
+		<div class="form-element">
+			<label for="qualification_marks">Qualification (0-10):</label>
+			<input type="number" id="qualification_marks" name="qualification_marks" min="0" max="10" value="@(current != null ? current.score.qualification_marks : 0)" required />
+		</div>
+		<div class="form-element">
+			<label for="experience_marks">Experience (0-10):</label>
+			<input type="number" id="experience_marks" name="experience_marks" min="0" max="10" value="@(current != null ? current.score.experience_marks : 0)" required />
+		</div>
+		<div class="form-element">
+			<label for="administrative_marks">Administrative (0-15):</label>
+			<input type="number" id="administrative_marks" name="administrative_marks" min="0" max="15" value="@(current != null ? current.score.administrative_marks : 0)" required />
+		</div>
+		<div class="form-element">
+			<label for="general_knowledge_marks">General Knowledge (0-5):</label>
+			<input type="number" id="general_knowledge_marks" name="general_knowledge_marks" min="0" max="5" value="@(current != null ? current.score.general_knowledge_marks : 0)" required />
+		</div>
+		<div class="form-element">
+			<label for="physical_appearance_marks">Physical Appearance (0-5):</label>
+			<input type="number" id="physical_appearance_marks" name="physical_appearance_marks" min="0" max="5" value="@(current != null ? current.score.physical_appearance_marks : 0)" required />
+		</div>
+		<div class="form-element">
+			<label for="communication_marks">Communication (0-5):</label>
+			<input type="number" id="communication_marks" name="communication_marks" min="0" max="5" value="@(current != null ? current.score.communication_marks : 0)" required />
+		</div>
+		<div class="form-element">
+			<label for="remarks">Remarks:</label>
+			<select id="remarks" name="remarks">
+				<option value="16" selected="@(remarksValue == 16)">Recommended</option>
+				<option value="17" selected="@(remarksValue == 17)">Not Recommended</option>
+				<option value="18" selected="@(remarksValue == 18)">Decision Pending</option>
+			</select>
+		</div>
+		<div class="form-element">
+			<label for="comments">Comments:</label>
+			<textarea style="resize: none;" id="comments" name="comments" placeholder="Comments" rows="5" cols="40">@(current != null ? current.comments : "")</textarea>
+		</div>
+		<div class="form-actions">
+			<a asp-controller="Evaluation" asp-action="Index" asp-route-interviewId="@Model.interview_id" class="btn btn-secondary">Cancel</a>
+			<button type="submit" class="btn btn-primary">Save</button>
+		</div>
+	</form>
+</div>

@@ -1,0 +1,43 @@
+.dashboard-content {
+    display: grid;
+    --stat-gap: clamp(12px, 2vw, 20px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(220px, (100% - 2 * var(--stat-gap)) / 3)), 1fr));
+    gap: var(--stat-gap);
+}
+
+.stat-card, .action-card {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: clamp(16px, 2vw, 24px);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background: var(--card-accent-bg, #eeecff);
+    color: var(--card-accent, var(--accent));
+}
+
+.stat-icon svg { width: 23px; height: 23px; }
+.stat-label { color: var(--text-secondary); font-size: .875rem; font-weight: 700; }
+.stat-value { font: 700 clamp(1.7rem, 3vw, 2.25rem)/1 'Syne', system-ui, sans-serif; }
+.action-card {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.action-card h3 { margin-right: 4px; }
+
+@media (max-width: 480px) {
+    .action-card > * { flex: 1 1 100%; }
+}

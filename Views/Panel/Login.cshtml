@@ -1,0 +1,23 @@
+@{
+    Layout = "_PanelLayout";
+    ViewData["Title"] = "Interviewer login";
+    ViewData["LoginPage"] = true;
+}
+<section class="login-card" aria-labelledby="login-title">
+    <nav class="page-nav" aria-label="Back navigation">
+        <a class="back-link" asp-controller="Authentications" asp-action="Index">
+            <span aria-hidden="true">←</span> Back to recruiter login
+        </a>
+    </nav>
+    <img class="login-logo" src="~/assets/Recruit%20Pro.png" alt="Recruit Pro" />
+    <h1 id="login-title">Interviewer login</h1>
+    <p>Sign in to view your assigned interviews and submit evaluations.</p>
+    <partial name="_Alerts" />
+    <form asp-action="Login" method="post" class="login-form">
+        <label for="interviewerId">Interviewer ID</label>
+        <input id="interviewerId" name="interviewerId" inputmode="numeric" pattern="[0-9]+" autocomplete="username" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required />
+        <button type="submit" class="btn btn-primary">Sign in</button>
+    </form>
+</section>

@@ -1,0 +1,14 @@
+@foreach (var (key, kind, heading) in new[] {
+    ("Success", "success", "Success"),
+    ("Warning", "warning", "Review needed"),
+    ("Error", "error", "Action unsuccessful")
+})
+{
+    if (TempData[key] is string message)
+    {
+        <div class="notice notice-@kind" role="@(kind == "error" ? "alert" : "status")">
+            <div><strong>@heading</strong><p>@message</p></div>
+            <button type="button" class="notice-dismiss" data-dismiss-notice aria-label="Dismiss message" hidden>×</button>
+        </div>
+    }
+}

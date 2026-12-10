@@ -1,0 +1,81 @@
+﻿@using Recruit_Pro.Models
+@model Interviewer
+@{
+	bool isEdit = Model != null && Model.interviewer_id > 0;
+	bool hasData = Model != null;
+	int selectedGender = hasData ? (int)Model!.gender : 1;
+}
+<div class=" upperbox">
+	<div class="left">
+		@if (!isEdit)
+		{
+			<h2>Add Interviewer</h2>
+		}
+		else
+		{
+			<h2>Edit Interviewer</h2>
+		}
+	</div>
+</div>
+<div class=" lowerbox">
+	<form asp-controller="Interviewer" asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="form">
+		@Html.AntiForgeryToken()
+		@if (isEdit)
+		{
+			<input type="hidden" name="interviewer_id" value="@Model!.interviewer_id" />
+		}
+		<div class="form-element">
+			<label for="name">Name:</label>
+			<input type="text" id="name" name="name" placeholder="Name" value="@(hasData ? Model!.name : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="cnic">CNIC:</label>
+			<input type="text" id="cnic" name="cnic" placeholder="35202-1234567-1" value="@(hasData ? Model!.cnic : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="gender">Gender:</label>
+			<select id="gender" name="gender">
+				<option value="1" selected="@(selectedGender == 1)">Male</option>
+				<option value="2" selected="@(selectedGender == 2)">Female</option>
+			</select>
+		</div>
+		<div class="form-element">
+			<label for="designation">Designation:</label>
+			<input type="text" id="designation" name="designation" placeholder="Designation" value="@(hasData ? Model!.designation : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="department">Department:</label>
+			<input type="text" id="department" name="department" placeholder="Department" value="@(hasData ? Model!.department : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="organization">Organization:</label>
+			<input type="text" id="organization" name="organization" placeholder="Organization" value="@(hasData ? Model!.organization : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="hiring_date">Hiring Date:</label>
+			<input type="date" id="hiring_date" name="hiring_date" value="@(hasData && Model!.hiring_date != DateTime.MinValue ? Model.hiring_date.ToString("yyyy-MM-dd") : "")" required />
+		</div>
+		<div class="form-element">
+			<label for="cells">Cell Numbers:</label>
+			<input type="text" id="cells" name="cells" placeholder="03001234567 / 03111234567" value="@(hasData ? string.Join(" / ", Model!.cells) : "")" />
+		</div>
+		<div class="form-actions">
+			<a asp-action="Index" asp-controller="Interviewer" class="btn btn-secondary">Cancel</a>
+			<button type="submit" class="btn btn-primary">Save</button>
+		</div>
+	</form>
+</div>
+
+@if (isEdit)
+{
+    <section class="lowerbox" aria-labelledby="panel-access-title">
+        <h3 id="panel-access-title">Interviewer portal access</h3>
+        <p>Interviewer ID <strong>@Model!.interviewer_id</strong>. Setting a new password signs the interviewer out of existing sessions.</p>
+        <form asp-action="SetPanelPassword" method="post" class="inline-form">
+            <input type="hidden" name="id" value="@Model.interviewer_id" />
+            <label for="panelPassword">New panel password</label>
+            <input type="password" id="panelPassword" name="panelPassword" autocomplete="new-password" minlength="12" maxlength="128" required />
+            <button type="submit" class="btn btn-primary">Set password</button>
+        </form>
+    </section>
+}
