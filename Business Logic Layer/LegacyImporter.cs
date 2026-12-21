@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using ClosedXML.Excel;
 using MySqlConnector;
 using Recruit_Pro.Data_Access_Layer;
@@ -371,6 +371,10 @@ public sealed class LegacyImporter
             int interviewer = Resolve("Interviewers", row.Text("Interviewer", true));
             Unique("Panel members", $"{interview}/{interviewer}");
             if (IsAssigned(interview, interviewer)) return "Interviewer is already on this panel.";
+            if (interview > 0 && interviewer > 0 && CeoDAL.IsAssignedCeo(connection, transaction, interview, interviewer))
+                throw new InvalidDataException("The assigned CEO belongs to the final stage, separately from the initial panel.");
+            if (interview > 0 && CeoDAL.HasDecision(connection, transaction, interview))
+                throw new InvalidDataException("The initial panel is locked after a final CEO decision.");
             if (commit) InterviewDAL.AssignInterviewer(connection, transaction, interview, interviewer);
             assigned.Add((interview, interviewer));
             return null;
@@ -392,6 +396,9 @@ public sealed class LegacyImporter
             int application = ExistingApplication(ad, cnic) ??
                 throw new InvalidDataException("The candidate needs an application for this interview’s advertisement.");
             string decision = TextChoice(row, "Decision", "Pending", "Pending", "Hired", "Rejected");
+            if (interview > 0 && decision != "Pending" &&
+                Find("SELECT 1 FROM interview_ceo WHERE interview_id=@id;", ("@id", interview)) != null)
+                throw new InvalidDataException("Use the assigned CEO to decide candidates in this interview.");
             var hiringDate = row.Date("HiringDate");
             if (hiringDate.HasValue && decision != "Hired") throw new InvalidDataException("HiringDate requires a Hired decision.");
             var attendance = row.Choice("Attendance", AttendanceStatus.Absent);
@@ -412,6 +419,8 @@ public sealed class LegacyImporter
             Unique("Evaluations", $"{interview}/{cnic}/{interviewer}");
             if (!IsOnRoster(interview, cnic)) throw new InvalidDataException("The candidate must be on this interview’s roster.");
             if (!IsAssigned(interview, interviewer)) throw new InvalidDataException("The interviewer must be assigned to this interview’s panel.");
+            if (interview > 0 && CeoDAL.HasDecision(connection, transaction, interview, cnic))
+                throw new InvalidDataException("This candidate’s panel evaluation is locked after a final CEO decision.");
             if (interview > 0 && interviewer > 0 && Find("""
                 SELECT 1 FROM interview_evaluation WHERE interview_id=@i AND cnic=@cnic AND interviewer_id=@member;
                 """, ("@i", interview), ("@cnic", cnic), ("@member", interviewer)) != null)

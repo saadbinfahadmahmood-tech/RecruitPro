@@ -48,14 +48,15 @@
     </section>
 
 	<div class="lowerbox details">
+        <partial name="_CandidateSearch" model="@("evaluation-rows")" />
 		<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
 <table>
 			<thead><tr><th>Rank</th><th>Candidate</th><th>HR eligibility</th><th>Attendance</th><th>Evaluations</th><th>Avg. marks / 50</th><th>Decision</th><th>Actions</th></tr></thead>
-			<tbody>
+			<tbody id="evaluation-rows">
 				@{ int rank = 1; }
 				@foreach (Candidate_Interview ci in Model.CandidatesInterviews)
 				{
-					<tr>
+					<tr data-search-candidate="@ci.candidate_name @ci.cnic @ci.application_id">
 						<td>@(ci.evaluations_count > 0 ? rank.ToString() : "-")</td>
 						<td><a asp-controller="Candidate" asp-action="Details" asp-route-id="@ci.cnic">@ci.candidate_name</a><br /><small>@ci.cnic</small><br />
                             <a asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@ci.cnic">Export profile</a>
@@ -67,19 +68,11 @@
 						<td><span class="badge @(ci.status == "Hired" ? "badge-success" : ci.status == "Rejected" ? "badge-danger" : "badge-warning")">@ci.status</span></td>
 						<td>
 							<div style="display:flex; gap:5px; flex-wrap: wrap;">
-								<a asp-controller="Evaluation" asp-action="Evaluate" asp-route-interviewId="@Model.interview_id" asp-route-cnic="@ci.cnic" class="btn btn-sm btn-primary">Evaluate</a>
-								<form asp-controller="Evaluation" asp-action="Decision" method="post" class="inline-form">
-									@Html.AntiForgeryToken()
-									<input type="hidden" name="interviewId" value="@Model.interview_id" />
-									<input type="hidden" name="cnic" value="@ci.cnic" />
-									<select name="status" style="width: 110px; height: 34px;">
-										<option value="Pending" selected="@(ci.status == "Pending")">Pending</option>
-										<option value="Hired" selected="@(ci.status == "Hired")">Hired</option>
-										<option value="Rejected" selected="@(ci.status == "Rejected")">Rejected</option>
-									</select>
-									<input type="date" name="hiringDate" title="Hiring date (for Hired)" value="@(ci.hiring_date.HasValue ? ci.hiring_date.Value.ToString("yyyy-MM-dd") : DateTime.Today.ToString("yyyy-MM-dd"))" style="width: 140px; height: 34px;" />
-									<button type="submit" class="btn btn-sm btn-secondary">Save</button>
-								</form>
+								<a asp-controller="Evaluation" asp-action="Evaluate" asp-route-interviewId="@Model.interview_id" asp-route-cnic="@ci.cnic" class="btn btn-sm btn-primary">@(ci.ceo_final ? "View evaluations" : "Evaluate")</a>
+                                @if (ci.status == "Pending")
+                                {
+                                    <small>Final decision in CEO portal</small>
+                                }
 							</div>
 						</td>
 					</tr>

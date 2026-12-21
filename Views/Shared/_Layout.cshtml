@@ -101,6 +101,9 @@
                 <a asp-controller="LegacyImport" asp-action="Index" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "LegacyImport" ? "page" : null)">
                     Legacy data import
                 </a>
+                <a asp-controller="Audit" asp-action="Index" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Audit" ? "page" : null)">
+                    Action log
+                </a>
 			</nav>
 
 		</aside>

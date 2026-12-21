@@ -25,8 +25,12 @@
 	<div class="details-grid">
 		<div><span>Advertisement</span><a asp-controller="Advertisement" asp-action="Details" asp-route-id="@Model.advertisement_id">#@Model.advertisement_id</a></div>
 		<div><span>Position</span>@Model.position_title</div>
+        <div><span>CEO for final evaluation</span>@(Model.ceo_id is int ceoId
+            ? Recruit_Pro.Data_Access_Layer.InterviewerDAL.GetInterviewerByID(ceoId)?.name ?? $"Account #{ceoId}"
+            : "Unassigned. Edit this interview to assign a CEO.")</div>
+        <div><span>CEO interview date</span>@(Model.ceo_interview_date?.ToString("dd-MMM-yyyy HH:mm") ?? "To be scheduled")</div>
 		<div class="wide">
-			<span>Panel</span>
+			<span>Initial panel</span>
 			@foreach (Interviewer i in Model.interviewers)
 			{
 				<div>@i.name - @i.designation, @i.department (@i.organization)</div>
@@ -52,12 +56,15 @@
 					<td>@(ci.evaluations_count > 0 ? ci.total_marks.ToString() : "-")</td>
 					<td>@ci.status</td>
 					<td>
+                        @if (!ci.ceo_final)
+                        {
 						<form asp-controller="Interview" asp-action="RemoveCandidate" method="post" data-confirm="Remove this candidate from the interview?">
 							@Html.AntiForgeryToken()
 							<input type="hidden" name="id" value="@Model.interview_id" />
 							<input type="hidden" name="cnic" value="@ci.cnic" />
 							<button type="submit" class="btn btn-sm btn-danger">Remove</button>
 						</form>
+                        }
 					</td>
 				</tr>
 				sr++;

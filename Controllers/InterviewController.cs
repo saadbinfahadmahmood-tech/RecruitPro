@@ -46,6 +46,10 @@ namespace Recruit_Pro.Controllers
             int.TryParse(form["advertisement_id"], out advertisementId);
             model.advertisement_id = advertisementId;
             model.recruiter_id = User.RecruiterId();
+            model.ceo_id = ReadCeo(form);
+            var ceoDate = form["ceo_interview_date"].ToString();
+            if (!string.IsNullOrWhiteSpace(ceoDate))
+                model.ceo_interview_date = DateTime.TryParse(ceoDate, out DateTime finalDate) ? finalDate : DateTime.MinValue;
             DateTime date;
             if (DateTime.TryParse(form["interview_date"], out date))
                 model.interview_date = date;
@@ -74,6 +78,12 @@ namespace Recruit_Pro.Controllers
                 TempData["Success"] = "Interview scheduled.";
                 return RedirectToAction("Details", new { id = id });
             }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+                ViewBag.Eligible = eligible;
+                return View("InterviewForm", model);
+            }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error inserting interview: {ex.Message}");
@@ -100,6 +110,10 @@ namespace Recruit_Pro.Controllers
             int id;
             int.TryParse(form["interview_id"], out id);
             model.interview_id = id;
+            model.ceo_id = ReadCeo(form);
+            var ceoDate = form["ceo_interview_date"].ToString();
+            if (!string.IsNullOrWhiteSpace(ceoDate))
+                model.ceo_interview_date = DateTime.TryParse(ceoDate, out DateTime finalDate) ? finalDate : DateTime.MinValue;
             DateTime date;
             if (DateTime.TryParse(form["interview_date"], out date))
                 model.interview_date = date;
@@ -114,6 +128,11 @@ namespace Recruit_Pro.Controllers
             {
                 InterviewDAL.UpdateInterview(model, interviewerIds);
                 TempData["Success"] = "Interview updated.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+                return RedirectToAction("Edit", new { id });
             }
             catch (MySqlException ex)
             {
@@ -153,6 +172,10 @@ namespace Recruit_Pro.Controllers
                 InterviewDAL.RemoveCandidate(id, cnic);
                 TempData["Success"] = "Candidate removed from the interview.";
             }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
             catch (MySqlException ex)
             {
                 Console.WriteLine($"Error removing candidate {cnic} from interview {id}: {ex.Message}");
@@ -168,6 +191,10 @@ namespace Recruit_Pro.Controllers
             {
                 InterviewDAL.DeleteInterview(id);
                 TempData["Success"] = "Interview deleted.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
             }
             catch (MySqlException ex)
             {
@@ -190,9 +217,16 @@ namespace Recruit_Pro.Controllers
             return ids;
         }
 
+        private static int? ReadCeo(IFormCollection form) =>
+            int.TryParse(form["ceo_id"], out int id) && id > 0 ? id : null;
+
         private static string? ValidateInterview(Interview model, List<int> interviewerIds)
         {
             if (model.interview_date == DateTime.MinValue) return "Interview date and time are required.";
+            if (model.ceo_interview_date < model.interview_date)
+                return "The CEO interview must be scheduled at or after the initial panel interview.";
+            if (!model.ceo_id.HasValue) return "Select the CEO for the final stage.";
+            if (interviewerIds.Contains(model.ceo_id.Value)) return "Choose initial panel members separately from the CEO.";
             if (interviewerIds.Count == 0) return "Please select at least one interviewer for the panel.";
             return null;
         }

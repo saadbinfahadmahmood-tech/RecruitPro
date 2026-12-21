@@ -1,4 +1,4 @@
-using System.Threading.RateLimiting;
+﻿using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +9,10 @@ using Recruit_Pro.Business_Logic_Layer;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews(options =>
-    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add<AuditTrail>();
+});
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -32,12 +35,29 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                 context.RejectPrincipal();
             return Task.CompletedTask;
         };
+    })
+    .AddCookie(Recruit_Pro.Controllers.CeoController.Scheme, options =>
+    {
+        options.LoginPath = "/Ceo/Login";
+        options.Cookie.Name = "RecruitPro.Ceo";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.Events.OnValidatePrincipal = context =>
+        {
+            var id = context.Principal?.FindFirst("ceo_id")?.Value;
+            var version = context.Principal?.FindFirst("panel_credential_version")?.Value;
+            if (!int.TryParse(id, out int ceoId) || !PanelCredentials.IsCurrent(ceoId, version) ||
+                !Recruit_Pro.Data_Access_Layer.CeoDAL.IsAccount(ceoId))
+                context.RejectPrincipal();
+            return Task.CompletedTask;
+        };
     });
 builder.Services.AddAuthorization(options =>
 {
     options.DefaultPolicy = new AuthorizationPolicyBuilder(CookieAuthenticationDefaults.AuthenticationScheme)
         .RequireAuthenticatedUser().RequireClaim("recruiter_id").Build();
     options.FallbackPolicy = options.DefaultPolicy;
+    options.AddPolicy("CEO", new AuthorizationPolicyBuilder(Recruit_Pro.Controllers.CeoController.Scheme)
+        .RequireAuthenticatedUser().RequireClaim("ceo_id").Build());
     options.AddPolicy("Panel", new AuthorizationPolicyBuilder("PanelCookie")
         .RequireAuthenticatedUser().RequireClaim("interviewer_id").Build());
 });

@@ -1,7 +1,15 @@
 @model Recruit_Pro.Models.Candidate
-@{Layout = "_PanelLayout"; ViewData["Title"] = "Candidate profile";}
+@{
+    Layout = "_PanelLayout";
+    ViewData["Title"] = "Candidate profile";
+    ViewData["ReadOnlyCandidate"] = true;
+    string interviewId = Context.Request.Query["interviewId"].ToString();
+}
 <nav class="page-nav" aria-label="Back navigation">
-    <a class="back-link" asp-action="Index" asp-route-interviewId="@Context.Request.Query["interviewId"].ToString()"><span aria-hidden="true">←</span> Back to evaluation</a>
+    <a class="back-link" asp-action="Index" asp-route-interviewId="@interviewId"><span aria-hidden="true">←</span> Back to evaluation</a>
 </nav>
-<a asp-action="ExportProfile" asp-route-interviewId="@Context.Request.Query["interviewId"].ToString()" asp-route-cnic="@Model.cnic" class="btn btn-secondary">Export candidate profile</a>
-<h2>@Model.name</h2><p>CNIC: @Model.cnic</p><h3>Qualifications</h3>@foreach(var q in Model.CandidateQualifications){<p>@q.degree_title — @q.institute (@q.percentage%)</p>}<h3>Experience</h3>@foreach(var e in Model.CandidateExperiences){<p>@e.designation — @e.organization (@e.start_date.ToShortDateString() – @e.end_date?.ToShortDateString())</p>}
+<header class="upperbox">
+    <div><h1>@Model.name</h1><p>@Model.cnic</p></div>
+    <a asp-action="ExportProfile" asp-route-interviewId="@interviewId" asp-route-cnic="@Model.cnic" class="btn btn-secondary">Export candidate profile</a>
+</header>
+<partial name="_CandidateProfileDetails" model="Model" />

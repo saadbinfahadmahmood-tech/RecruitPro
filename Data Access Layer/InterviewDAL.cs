@@ -1,4 +1,5 @@
-﻿using MySqlConnector;
+﻿using Recruit_Pro.Business_Logic_Layer;
+using MySqlConnector;
 using Recruit_Pro.Models;
 using Recruit_Pro.Models.enums__for_handling_lookups_;
 using System.Data;
@@ -61,6 +62,7 @@ namespace Recruit_Pro.Data_Access_Layer
             }
             Interview interview = ReadInterview(dt.Rows[0]);
             interview.position_title = dt.Rows[0]["position_title"].ToString() ?? "";
+            (interview.ceo_id, interview.ceo_interview_date) = CeoDAL.Assignment(interview_id);
             interview.interviewers = InterviewerDAL.GetInterviewersByInterviewID(interview_id);
             interview.CandidatesInterviews = GetCandidatesByInterviewID(interview_id);
             interview.candidates_count = interview.CandidatesInterviews.Count;
@@ -70,6 +72,7 @@ namespace Recruit_Pro.Data_Access_Layer
         public static List<Candidate_Interview> GetCandidatesByInterviewID(int interview_id)
         {
             string query = "SELECT ci.*, c.name, a.eligibility, " +
+                           "EXISTS (SELECT 1 FROM ceo_evaluation ce WHERE ce.interview_id=ci.interview_id AND ce.application_id=ci.application_id) AS ceo_final, " +
                            "(SELECT COUNT(*) FROM interview_evaluation ie WHERE ie.interview_id = ci.interview_id AND ie.cnic = ci.cnic) AS evals, " +
                            "(SELECT AVG(es.qualification_marks + es.experience_marks + es.administrative_marks + es.general_knowledge_marks + es.physical_appearance_marks + es.communication_marks) " +
                            " FROM interview_evaluation ie INNER JOIN evaluation_score es ON es.evaluation_score_id = ie.evaluation_score_id " +
@@ -89,6 +92,7 @@ namespace Recruit_Pro.Data_Access_Layer
                     attendance_status = (AttendanceStatus)Convert.ToInt32(row["attendance_status"]),
                     status = (row["status"] == DBNull.Value) ? "Pending" : row["status"].ToString() ?? "Pending",
                     hiring_date = (row["hiring_date"] == DBNull.Value) ? null : (DateTime?)Convert.ToDateTime(row["hiring_date"]),
+                    ceo_final = Convert.ToBoolean(row["ceo_final"]),
                     evaluations_count = Convert.ToInt32(row["evals"]),
                     total_marks = (row["total"] == DBNull.Value) ? 0 : Math.Round(Convert.ToDecimal(row["total"]), 2)
                 });
@@ -102,6 +106,7 @@ namespace Recruit_Pro.Data_Access_Layer
             using var conn = SqlHelper.OpenConnection();
             using var tx = conn.BeginTransaction();
             int id = InsertInterview(conn, tx, model);
+            CeoDAL.Assign(conn, tx, id, model.ceo_id!.Value, model.ceo_interview_date);
             foreach (int interviewerId in interviewerIds)
                 AssignInterviewer(conn, tx, id, interviewerId);
             foreach (Application app in applications)
@@ -116,10 +121,15 @@ namespace Recruit_Pro.Data_Access_Layer
                 """, [SqlHelper.Param("@ad", model.advertisement_id), SqlHelper.Param("@rec", model.recruiter_id),
                 SqlHelper.Param("@date", model.interview_date)]);
 
-        internal static void AssignInterviewer(MySqlConnection conn, MySqlTransaction tx, int interviewId, int interviewerId) =>
+        internal static void AssignInterviewer(MySqlConnection conn, MySqlTransaction tx, int interviewId, int interviewerId)
+        {
+            RequireInterviewLock(conn, tx, interviewId);
+            if (CeoDAL.IsAssignedCeo(conn, tx, interviewId, interviewerId) || CeoDAL.HasDecision(conn, tx, interviewId))
+                throw new InvalidOperationException("The CEO is separate from the initial panel, and panel membership is locked after a CEO decision.");
             SqlHelper.ExecuteNonQuery(conn, tx, """
                 INSERT INTO interview_interviewer (interview_id, interviewer_id) VALUES (@i, @n);
                 """, [SqlHelper.Param("@i", interviewId), SqlHelper.Param("@n", interviewerId)]);
+        }
 
         private static void AddCandidate(MySqlConnection conn, MySqlTransaction tx, int interview_id, Application app)
         {
@@ -142,6 +152,27 @@ namespace Recruit_Pro.Data_Access_Layer
                 {
                     try
                     {
+                        RequireInterviewLock(conn, tx, model.interview_id);
+                        using var panelQuery = new MySqlCommand(
+                            "SELECT interviewer_id FROM interview_interviewer WHERE interview_id=@id;", conn, tx);
+                        panelQuery.Parameters.AddWithValue("@id", model.interview_id);
+                        var panel = new HashSet<int>();
+                        using (var reader = panelQuery.ExecuteReader())
+                            while (reader.Read()) panel.Add(reader.GetInt32(0));
+                        if (CeoDAL.HasDecision(conn, tx, model.interview_id) && !panel.SetEquals(interviewerIds))
+                            throw new InvalidOperationException("The initial panel is locked after a final CEO decision.");
+
+                        if (panel.Contains(model.ceo_id!.Value))
+                        {
+                            using var existing = new MySqlCommand("""
+                                SELECT 1 FROM interview_evaluation WHERE interview_id=@id AND interviewer_id=@ceo LIMIT 1;
+                                """, conn, tx);
+                            existing.Parameters.AddWithValue("@id", model.interview_id);
+                            existing.Parameters.AddWithValue("@ceo", model.ceo_id.Value);
+                            if (existing.ExecuteScalar() != null)
+                                throw new InvalidOperationException("Choose a CEO who has not recorded an initial panel evaluation for this interview.");
+                        }
+                        CeoDAL.Assign(conn, tx, model.interview_id, model.ceo_id.Value, model.ceo_interview_date);
                         SqlHelper.ExecuteNonQuery(conn, tx, "UPDATE interview SET interview_date = @date WHERE interview_id = @id;",
                             new MySqlParameter[] { new MySqlParameter("@date", model.interview_date), new MySqlParameter("@id", model.interview_id) });
                         string keep = "0";
@@ -198,8 +229,14 @@ namespace Recruit_Pro.Data_Access_Layer
 
         public static void RemoveCandidate(int interview_id, string cnic)
         {
-            SqlHelper.ExecuteNonQuery("DELETE FROM candidate_interview WHERE interview_id = @i AND cnic = @cnic;",
-                new MySqlParameter[] { new MySqlParameter("@i", interview_id), new MySqlParameter("@cnic", cnic) });
+            using var conn = SqlHelper.OpenConnection();
+            using var tx = conn.BeginTransaction(IsolationLevel.ReadCommitted);
+            RequireInterviewLock(conn, tx, interview_id);
+            if (CeoDAL.HasDecision(conn, tx, interview_id, cnic))
+                throw new InvalidOperationException("This candidate has a final CEO decision.");
+            SqlHelper.ExecuteNonQuery(conn, tx, "DELETE FROM candidate_interview WHERE interview_id=@i AND cnic=@cnic;",
+                [SqlHelper.Param("@i", interview_id), SqlHelper.Param("@cnic", cnic)]);
+            tx.Commit();
         }
 
         // Candidates already in some interview of this advertisement are not offered again
@@ -226,27 +263,73 @@ namespace Recruit_Pro.Data_Access_Layer
 
         public static void DeleteInterview(int interview_id)
         {
-            SqlHelper.ExecuteNonQuery("DELETE FROM interview WHERE interview_id = @i;", new MySqlParameter[] { new MySqlParameter("@i", interview_id) });
+            using var conn = SqlHelper.OpenConnection();
+            using var tx = conn.BeginTransaction(IsolationLevel.ReadCommitted);
+            RequireInterviewLock(conn, tx, interview_id);
+            if (CeoDAL.HasDecision(conn, tx, interview_id))
+                throw new InvalidOperationException("This interview has final CEO decisions.");
+            SqlHelper.ExecuteNonQuery(conn, tx, "DELETE FROM interview_ceo WHERE interview_id=@i;", [SqlHelper.Param("@i", interview_id)]);
+            SqlHelper.ExecuteNonQuery(conn, tx, "DELETE FROM interview WHERE interview_id=@i;", [SqlHelper.Param("@i", interview_id)]);
+            tx.Commit();
         }
 
         // ------------------------------------------------------------------ Attendance
 
-        public static void UpdateAttendance(int interview_id, string cnic, AttendanceStatus status)
+        public static int UpdateAttendance(int interviewId, IReadOnlyDictionary<string, AttendanceStatus> changes,
+            System.Security.Claims.ClaimsPrincipal actor)
         {
-            SqlHelper.ExecuteNonQuery("UPDATE candidate_interview SET attendance_status = @s WHERE interview_id = @i AND cnic = @cnic;",
-                new MySqlParameter[] { new MySqlParameter("@s", (int)status), new MySqlParameter("@i", interview_id), new MySqlParameter("@cnic", cnic) });
+            using var connection = SqlHelper.OpenConnection();
+            using var tx = connection.BeginTransaction(IsolationLevel.ReadCommitted);
+            RequireInterviewLock(connection, tx, interviewId);
+            int saved = 0;
+            foreach (var (cnic, status) in changes)
+            {
+                using var lookup = new MySqlCommand("""
+                    SELECT application_id FROM candidate_interview
+                    WHERE interview_id=@interview AND cnic=@cnic AND NOT (attendance_status <=> @status)
+                    FOR UPDATE;
+                    """, connection, tx);
+                var parameters = new[] { SqlHelper.Param("@interview", interviewId),
+                    SqlHelper.Param("@cnic", cnic), SqlHelper.Param("@status", (int)status) };
+                lookup.Parameters.AddRange(parameters);
+                object? application = lookup.ExecuteScalar();
+                if (application == null) continue;
+
+                SqlHelper.ExecuteNonQuery(connection, tx, """
+                    UPDATE candidate_interview SET attendance_status=@status WHERE interview_id=@interview AND cnic=@cnic;
+                    """, [SqlHelper.Param("@interview", interviewId), SqlHelper.Param("@cnic", cnic),
+                        SqlHelper.Param("@status", (int)status)]);
+                AuditTrail.RecruiterChange(connection, tx, actor, $"Marked {status}",
+                    $"interviewId={interviewId}, applicationId={application}");
+                saved++;
+            }
+            tx.Commit();
+            return saved;
         }
 
-        // Final decision: Hired / Rejected / Pending (hiring_date only for Hired)
-        public static void UpdateDecision(int interview_id, string cnic, string status, DateTime? hiring_date)
+        private static void RequireInterviewLock(MySqlConnection conn, MySqlTransaction tx, int interviewId)
         {
-            SqlHelper.ExecuteNonQuery("UPDATE candidate_interview SET status = @s, hiring_date = @d WHERE interview_id = @i AND cnic = @cnic;",
-                new MySqlParameter[]
-                {
-                    new MySqlParameter("@s", status),
-                    SqlHelper.Param("@d", (status == "Hired") ? hiring_date : null),
-                    new MySqlParameter("@i", interview_id), new MySqlParameter("@cnic", cnic)
-                });
+            if (!CeoDAL.LockInterview(conn, tx, interviewId))
+                throw new InvalidOperationException("Interview not found.");
+        }
+
+        public static void FinalizePanelSheet(int interviewId, int interviewerId)
+        {
+            using var conn = SqlHelper.OpenConnection();
+            using var tx = conn.BeginTransaction(IsolationLevel.ReadCommitted);
+            RequireInterviewLock(conn, tx, interviewId);
+            SqlHelper.ExecuteNonQuery(conn, tx, """
+                UPDATE interview_evaluation ie
+                INNER JOIN interview_interviewer pp ON pp.interview_id=ie.interview_id AND pp.interviewer_id=ie.interviewer_id
+                LEFT JOIN interview_ceo ic ON ic.interview_id=ie.interview_id AND ic.interviewer_id=ie.interviewer_id
+                SET ie.status='Final'
+                WHERE ie.interview_id=@i AND ie.interviewer_id=@p AND ic.interviewer_id IS NULL
+                    AND ie.remarks IN (@recommended,@notRecommended)
+                    AND (ie.status IS NULL OR ie.status <> 'Final');
+                """, [SqlHelper.Param("@i", interviewId), SqlHelper.Param("@p", interviewerId),
+                    SqlHelper.Param("@recommended", (int)EvaluationRemarks.Recommended),
+                    SqlHelper.Param("@notRecommended", (int)EvaluationRemarks.NotRecommended)]);
+            tx.Commit();
         }
 
         // ------------------------------------------------------------------ Evaluation
@@ -305,6 +388,19 @@ namespace Recruit_Pro.Data_Access_Layer
 
         internal static void SaveEvaluation(MySqlConnection conn, MySqlTransaction tx, Interview_Evaluation model)
         {
+            RequireInterviewLock(conn, tx, model.interview_id);
+            if (CeoDAL.HasDecision(conn, tx, model.interview_id, model.cnic))
+                throw new InvalidOperationException("The panel evaluation is locked after a final CEO decision.");
+            using var membership = new MySqlCommand("""
+                SELECT 1 FROM candidate_interview ci
+                JOIN interview_interviewer pp ON pp.interview_id=ci.interview_id AND pp.interviewer_id=@reviewer
+                LEFT JOIN interview_ceo ic ON ic.interview_id=ci.interview_id AND ic.interviewer_id=pp.interviewer_id
+                WHERE ci.interview_id=@interview AND ci.cnic=@cnic AND ic.interviewer_id IS NULL;
+                """, conn, tx);
+            membership.Parameters.AddRange(new[] { SqlHelper.Param("@reviewer", model.interviewer_id),
+                SqlHelper.Param("@interview", model.interview_id), SqlHelper.Param("@cnic", model.cnic) });
+            if (membership.ExecuteScalar() == null)
+                throw new InvalidOperationException("The candidate and initial panel member must belong to this interview.");
             DataTable old = new DataTable();
             using (MySqlCommand cmd = new MySqlCommand("SELECT evaluation_id, evaluation_score_id FROM interview_evaluation WHERE interview_id = @i AND cnic = @cnic AND interviewer_id = @n;", conn, tx))
             {
@@ -351,14 +447,25 @@ namespace Recruit_Pro.Data_Access_Layer
             }
         }
 
-        public static void DeleteEvaluation(int evaluation_id)
+        public static bool DeleteEvaluation(int evaluationId, int interviewId, string cnic)
         {
-            DataTable dt = SqlHelper.ExecuteQuery("SELECT evaluation_score_id FROM interview_evaluation WHERE evaluation_id = @id;",
-                new MySqlParameter[] { new MySqlParameter("@id", evaluation_id) });
-            if (dt.Rows.Count == 0) return;
-            int scoreId = Convert.ToInt32(dt.Rows[0]["evaluation_score_id"]);
-            SqlHelper.ExecuteNonQuery("DELETE FROM interview_evaluation WHERE evaluation_id = @id;", new MySqlParameter[] { new MySqlParameter("@id", evaluation_id) });
-            SqlHelper.ExecuteNonQuery("DELETE FROM evaluation_score WHERE evaluation_score_id = @id;", new MySqlParameter[] { new MySqlParameter("@id", scoreId) });
+            using var conn = SqlHelper.OpenConnection();
+            using var tx = conn.BeginTransaction(IsolationLevel.ReadCommitted);
+            RequireInterviewLock(conn, tx, interviewId);
+            if (CeoDAL.HasDecision(conn, tx, interviewId, cnic)) return false;
+            using var command = new MySqlCommand("""
+                SELECT evaluation_score_id FROM interview_evaluation
+                WHERE evaluation_id=@id AND interview_id=@interview AND cnic=@cnic;
+                """, conn, tx);
+            command.Parameters.AddRange(new[] { SqlHelper.Param("@id", evaluationId), SqlHelper.Param("@interview", interviewId),
+                SqlHelper.Param("@cnic", cnic) });
+            if (command.ExecuteScalar() is not int scoreId) return false;
+            SqlHelper.ExecuteNonQuery(conn, tx, "DELETE FROM interview_evaluation WHERE evaluation_id=@id;",
+                [SqlHelper.Param("@id", evaluationId)]);
+            SqlHelper.ExecuteNonQuery(conn, tx, "DELETE FROM evaluation_score WHERE evaluation_score_id=@id;",
+                [SqlHelper.Param("@id", scoreId)]);
+            tx.Commit();
+            return true;
         }
     }
 }

@@ -24,8 +24,10 @@
         ? InterviewerDAL.GetInterviewersByInterviewID(Model!.interview_id).Select(i => i.interviewer_id).ToHashSet()
         : new HashSet<int>());
 
+    var ceos = hasAdvertisement ? CeoDAL.Accounts() : [];
+    int? selectedCeo = Model?.ceo_id ?? (ceos.Count == 1 ? ceos[0].Id : null);
     var panelTable = new SelectionTable(
-        "panel-selection", "Select interviewers", "Choose at least one interviewer for the panel.",
+        "panel-selection", "Select interviewers", "Choose at least one initial panel member. Select the CEO separately.",
         "interviewer_ids", "Search interviewers", "No interviewers are available.",
         ["Name", "Designation", "Department", "Organization"],
         hasAdvertisement ? InterviewerDAL.GetAllInterviewersList()
@@ -91,6 +93,29 @@
             {
                 <partial name="_SelectionTable" model="candidateTable" />
             }
+            <div class="form-element">
+                <label for="ceo_id">CEO for final evaluation</label>
+                <select id="ceo_id" name="ceo_id" data-searchable required>
+                    <option value="">Choose a CEO</option>
+                    @foreach (var ceo in ceos)
+                    {
+                        <option value="@ceo.Id" selected="@(selectedCeo == ceo.Id)">@ceo.Name</option>
+                    }
+                    @if (Model?.ceo_id is int current && !ceos.Any(ceo => ceo.Id == current))
+                    {
+                        <option value="@current" selected>Assigned CEO (login disabled)</option>
+                    }
+                </select>
+                @if (ceos.Count == 0)
+                {
+                    <p>To add a CEO account, set a portal password and enable CEO login in <a asp-controller="Interviewer" asp-action="Index">Interviewers</a>.</p>
+                }
+            </div>
+            <div class="form-element">
+                <label for="ceo_interview_date">CEO interview date and time (optional)</label>
+                <input type="datetime-local" id="ceo_interview_date" name="ceo_interview_date"
+                    value="@Model?.ceo_interview_date?.ToString("yyyy-MM-ddTHH:mm")" />
+            </div>
             <partial name="_SelectionTable" model="panelTable" />
 			<div class="form-actions">
 				<a asp-action="Index" asp-controller="Interview" class="btn btn-secondary">Cancel</a>

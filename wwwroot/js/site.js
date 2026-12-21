@@ -384,3 +384,29 @@ for (const panel of document.querySelectorAll('[data-screening-progress]')) {
 
     checkProgress();
 }
+
+for (const search of document.querySelectorAll('[data-candidate-search]')) {
+    const listId = search.dataset.candidateSearch;
+    const list = document.getElementById(listId);
+    const empty = document.getElementById(listId + '-empty');
+    if (!list || !empty) continue;
+
+    const rows = [...list.querySelectorAll('[data-search-candidate]')];
+    const entries = rows.map(row => ({
+        row, text: row.dataset.searchCandidate.toLowerCase(),
+        digits: row.dataset.searchCandidate.replace(/\D/g, '')
+    }));
+    const applySearch = () => {
+        const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let matches = 0;
+        for (const entry of entries) {
+            const visible = terms.every(term =>
+                entry.text.includes(term) || (/^\d{13}$/.test(term) && entry.digits.includes(term)));
+            entry.row.hidden = !visible;
+            if (visible) matches++;
+        }
+        empty.hidden = terms.length === 0 || matches > 0;
+    };
+    search.addEventListener('input', applySearch);
+    applySearch();
+}

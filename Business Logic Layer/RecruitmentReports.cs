@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using ClosedXML.Excel;
 using Recruit_Pro.Data_Access_Layer;
 using Recruit_Pro.Models;
@@ -82,6 +82,18 @@ public static class RecruitmentReports
                         Number(evaluations[item.cnic].FirstOrDefault()?.score.Total),
                         evaluations[item.cnic].FirstOrDefault()?.remarks.ToString() }));
         AddEvaluationSheet(workbook, evaluations.SelectMany(group => group), candidates.ToDictionary(item => item.cnic, item => item.candidate_name));
+        if (interviewerId == null)
+        {
+            var decisions = CeoDAL.Decisions(interview.interview_id);
+            ExcelExporter.AddSheet(workbook, "CEO decisions",
+                ["Candidate", "Application ID", "Decision", "Recorded by", "Decision time (UTC)", "Notes"],
+                candidates.Where(item => decisions.ContainsKey(item.application_id)).Select(item =>
+                {
+                    var decision = decisions[item.application_id];
+                    return new[] { item.candidate_name, Number(item.application_id), decision.Decision, decision.Actor,
+                        Date(decision.DecidedAtUtc, true), decision.Comments };
+                }));
+        }
         return ExcelExporter.Save(workbook);
     }
 
@@ -106,14 +118,6 @@ public static class RecruitmentReports
             candidate.CandidateInterviews.Select(item => new[] { Number(item.interview_id), Date(item.interview?.interview_date, true),
                 item.attendance_status.ToString(), item.status, Date(item.hiring_date) }));
         AddEvaluationSheet(workbook, candidate.CandidateInterviewsEvalutions, new Dictionary<string, string> { [candidate.cnic] = candidate.name });
-        return ExcelExporter.Save(workbook);
-    }
-
-    public static byte[] PanelProfile(Candidate candidate)
-    {
-        using var workbook = new XLWorkbook();
-        ExcelExporter.AddSheet(workbook, "Candidate", ["Name", "CNIC"], [[candidate.name, candidate.cnic]]);
-        AddProfileSheets(workbook, candidate);
         return ExcelExporter.Save(workbook);
     }
 

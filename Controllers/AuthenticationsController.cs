@@ -26,9 +26,10 @@ namespace Recruit_Pro.Controllers
         }
 
         [AllowAnonymous, HttpPost, EnableRateLimiting("sign-in")]
-        public async Task<IActionResult> Login(string username, string password, string? returnUrl)
+        public async Task<IActionResult> Login(string? email, string password, string? returnUrl)
         {
-            Recruiter recruiter = RecruiterDAL.GetRecruiterByUsername((username ?? "").Trim());
+            email = email?.Trim();
+            Recruiter? recruiter = email is { Length: > 0 and <= 254 } ? RecruiterDAL.GetRecruiterByEmail(email) : null;
             bool ok = false;
             if (recruiter != null && !string.IsNullOrEmpty(password) && password.Length <= 512)
             {
@@ -45,11 +46,12 @@ namespace Recruit_Pro.Controllers
             }
             if (!ok)
             {
-                TempData["Error"] = "Invalid username or password.";
+                TempData["Error"] = "Invalid email address or password.";
                 return RedirectToAction("Index", new { returnUrl = returnUrl });
             }
 
             await SignIn(recruiter!);
+            AuditTrail.SignedIn(HttpContext, "Recruiter", recruiter!.recruiter_id, recruiter.username);
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
                 return Redirect(returnUrl);
@@ -71,7 +73,7 @@ namespace Recruit_Pro.Controllers
             }
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
             {
-                TempData["Error"] = "Username, e-mail and password are required.";
+                TempData["Error"] = "Name, email address and password are required.";
                 return RedirectToAction("Index");
             }
             if (password.Length is < 12 or > 128 || password != confirm_password)
@@ -90,6 +92,7 @@ namespace Recruit_Pro.Controllers
                 return RedirectToAction("Index");
             }
             await SignIn(recruiter);
+            AuditTrail.SignedIn(HttpContext, "Recruiter", recruiter.recruiter_id, recruiter.username);
             return RedirectToAction("Index", "Dashboard");
         }
 

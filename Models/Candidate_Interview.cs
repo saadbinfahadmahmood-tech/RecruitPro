@@ -4,6 +4,7 @@ namespace Recruit_Pro.Models
     public class Candidate_Interview
     {
         public int interview_id { get; set; }
+        public bool ceo_final { get; set; }
         public string cnic { get; set; } = null!;
         public string candidate_name { get; set; } = string.Empty;
         public int application_id { get; set; }

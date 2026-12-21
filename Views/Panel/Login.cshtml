@@ -14,8 +14,8 @@
     <p>Sign in to view your assigned interviews and submit evaluations.</p>
     <partial name="_Alerts" />
     <form asp-action="Login" method="post" class="login-form">
-        <label for="interviewerId">Interviewer ID</label>
-        <input id="interviewerId" name="interviewerId" inputmode="numeric" pattern="[0-9]+" autocomplete="username" required />
+        <label for="name">Full name</label>
+        <input id="name" name="name" maxlength="160" autocomplete="username" required />
         <label for="password">Password</label>
         <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required />
         <button type="submit" class="btn btn-primary">Sign in</button>

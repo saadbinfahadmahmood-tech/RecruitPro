@@ -137,12 +137,13 @@ public class ScreeningController(AdvertisementScreening screening, ScreeningRuns
         {
             TempData["Error"] = "Choose a valid decision and keep the HR comment within 500 characters.";
         }
-        else if (ApplicationDAL.UpdateEligibility(applicationId, advertisementId, (ApplicationEligibility)eligibility, comments) == 0)
+        else if (!ApplicationDAL.UpdateEligibility(applicationId, advertisementId, (ApplicationEligibility)eligibility, comments, User))
         {
             TempData["Error"] = "This application was not found in the selected advertisement.";
         }
         else
         {
+            AuditTrail.MarkRecorded(HttpContext);
             TempData["Success"] = "Eligibility updated.";
         }
         return RedirectToAction(nameof(Index), new { advertisementId });

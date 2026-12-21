@@ -69,13 +69,19 @@
 @if (isEdit)
 {
     <section class="lowerbox" aria-labelledby="panel-access-title">
-        <h3 id="panel-access-title">Interviewer portal access</h3>
-        <p>Interviewer ID <strong>@Model!.interviewer_id</strong>. Setting a new password signs the interviewer out of existing sessions.</p>
+        <h3 id="panel-access-title">Portal access</h3>
+        <p>Sign-in name <strong>@Model!.name</strong>. Setting a new password signs the interviewer out of existing sessions.</p>
         <form asp-action="SetPanelPassword" method="post" class="inline-form">
             <input type="hidden" name="id" value="@Model.interviewer_id" />
-            <label for="panelPassword">New panel password</label>
+            <label for="panelPassword">New portal password</label>
             <input type="password" id="panelPassword" name="panelPassword" autocomplete="new-password" minlength="12" maxlength="128" required />
             <button type="submit" class="btn btn-primary">Set password</button>
+        </form>
+        @{ bool ceoEnabled = Recruit_Pro.Data_Access_Layer.CeoDAL.IsAccount(Model.interviewer_id); }
+        <form asp-action="SetCeoAccess" method="post" class="inline-form" data-confirm="Change CEO login access for this account?">
+            <input type="hidden" name="id" value="@Model.interviewer_id" />
+            <input type="hidden" name="enabled" value="@((!ceoEnabled).ToString().ToLowerInvariant())" />
+            <button type="submit" class="btn btn-secondary">@(ceoEnabled ? "Disable CEO login" : "Enable CEO login")</button>
         </form>
     </section>
 }

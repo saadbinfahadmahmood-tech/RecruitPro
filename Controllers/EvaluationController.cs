@@ -57,6 +57,8 @@ namespace Recruit_Pro.Controllers
             ViewBag.Interview = interview;
             ViewBag.Evaluations = InterviewDAL.GetEvaluationsByInterviewAndCandidate(interviewId, cnic);
             ViewBag.InterviewerId = interviewerId;
+            if (candidateInterview.ceo_final)
+                ViewBag.CeoDecision = CeoDAL.Decisions(interviewId).GetValueOrDefault(candidateInterview.application_id);
             return View("EvaluationForm", candidateInterview);
         }
 
@@ -70,12 +72,12 @@ namespace Recruit_Pro.Controllers
             model.interviewer_id = interviewerId;
             model.cnic = form["cnic"].ToString();
             model.comments = form["comments"].ToString();
-            model.status = "";
             EvaluationRemarks remarks;
             if (Enum.TryParse<EvaluationRemarks>(form["remarks"], true, out remarks) && Enum.IsDefined(typeof(EvaluationRemarks), remarks))
                 model.remarks = remarks;
             else
                 model.remarks = EvaluationRemarks.DecisionPending;
+            model.status = model.remarks == EvaluationRemarks.DecisionPending ? "Draft" : "Final";
 
             model.score.qualification_marks = ReadMarks(form["qualification_marks"]);
             model.score.experience_marks = ReadMarks(form["experience_marks"]);
@@ -111,6 +113,10 @@ namespace Recruit_Pro.Controllers
                 InterviewDAL.SaveEvaluation(model);
                 TempData["Success"] = "Evaluation saved.";
             }
+            catch (InvalidOperationException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error saving evaluation: {ex.Message}");
@@ -122,25 +128,11 @@ namespace Recruit_Pro.Controllers
         [HttpPost]
         public IActionResult DeleteEvaluation(int evaluationId, int interviewId, string cnic)
         {
-            InterviewDAL.DeleteEvaluation(evaluationId);
-            TempData["Success"] = "Evaluation deleted.";
-            return RedirectToAction("Evaluate", new { interviewId = interviewId, cnic = cnic });
-        }
-
-        // Final decision of a candidate: Hired / Rejected / Pending
-        [HttpPost]
-        public IActionResult Decision(int interviewId, string cnic, string status, DateTime? hiringDate)
-        {
-            if (status != "Hired" && status != "Rejected" && status != "Pending")
-            {
-                TempData["Error"] = "Invalid decision.";
-            }
+            if (InterviewDAL.DeleteEvaluation(evaluationId, interviewId, cnic))
+                TempData["Success"] = "Evaluation deleted.";
             else
-            {
-                InterviewDAL.UpdateDecision(interviewId, cnic, status, hiringDate.HasValue ? hiringDate.Value.Date : DateTime.Today);
-                TempData["Success"] = "Decision saved.";
-            }
-            return RedirectToAction("Index", new { interviewId = interviewId });
+                TempData["Error"] = "This evaluation could not be deleted. It may be locked by a final CEO decision.";
+            return RedirectToAction("Evaluate", new { interviewId = interviewId, cnic = cnic });
         }
 
         private static int ReadMarks(string value)

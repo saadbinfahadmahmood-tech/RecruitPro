@@ -12,11 +12,11 @@ namespace Recruit_Pro.Data_Access_Layer
             return Convert.ToInt32(dt.Rows[0]["total"]);
         }
 
-        public static Recruiter GetRecruiterByUsername(string username)
+        public static Recruiter GetRecruiterByEmail(string email)
         {
-            DataTable dt = SqlHelper.ExecuteQuery("SELECT * FROM recruiter WHERE username = @u LIMIT 1;",
-                new MySqlParameter[] { new MySqlParameter("@u", username) });
-            if (dt.Rows.Count == 0)
+            DataTable dt = SqlHelper.ExecuteQuery("SELECT * FROM recruiter WHERE LOWER(TRIM(email)) = LOWER(@email) LIMIT 2;",
+                [SqlHelper.Param("@email", email)]);
+            if (dt.Rows.Count != 1)
             {
                 return null!;
             }

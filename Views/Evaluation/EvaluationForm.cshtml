@@ -32,6 +32,21 @@
 		</div>
 	</div>
 </div>
+@if (ViewBag.CeoDecision is CeoDecision decision)
+{
+    <section class="lowerbox details">
+        <h3>Final CEO evaluation</h3>
+        <div class="details-grid">
+            <div><span>Decision</span>@decision.Decision</div>
+            <div><span>Recorded by</span>@decision.Actor</div>
+            <div><span>Decision time (UTC)</span>@decision.DecidedAtUtc.ToString("dd-MMM-yyyy HH:mm")</div>
+            @if (!string.IsNullOrWhiteSpace(decision.Comments))
+            {
+                <div class="wide"><span>CEO evaluation notes</span>@decision.Comments</div>
+            }
+        </div>
+    </section>
+}
 <div class="lowerbox details">
 	<h3 style="width:100%;">Marks already given</h3>
 	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
@@ -51,6 +66,8 @@
 					<td><strong>@ev.score.Total</strong></td>
 					<td>@ev.remarks</td>
 					<td>
+                        @if (!Model.ceo_final)
+                        {
 						<div style="display:flex; gap:5px;">
 							<a asp-controller="Evaluation" asp-action="Evaluate" asp-route-interviewId="@Model.interview_id" asp-route-cnic="@Model.cnic" asp-route-interviewerId="@ev.interviewer_id" class="btn btn-sm btn-secondary">Edit</a>
 							<form asp-controller="Evaluation" asp-action="DeleteEvaluation" method="post" data-confirm="Delete this evaluation?">
@@ -61,6 +78,7 @@
 								<button type="submit" class="btn btn-sm btn-danger">Delete</button>
 							</form>
 						</div>
+                        }
 					</td>
 				</tr>
 			}
@@ -72,6 +90,12 @@
 	</table>
 </div>
 
+    @if (Model.ceo_final)
+    {
+        <p>These marks are locked because the CEO recorded a final decision.</p>
+    }
+    else
+    {
 	<h3 style="width:100%; margin-top: 20px;">@(current != null ? "Edit marks" : "Add marks")</h3>
 	<form asp-controller="Evaluation" asp-action="Save" method="post" class="form">
 		@Html.AntiForgeryToken()
@@ -124,7 +148,8 @@
 		</div>
 		<div class="form-actions">
 			<a asp-controller="Evaluation" asp-action="Index" asp-route-interviewId="@Model.interview_id" class="btn btn-secondary">Cancel</a>
-			<button type="submit" class="btn btn-primary">Save</button>
+			<button type="submit" class="btn btn-primary">Save panel evaluation</button>
 		</div>
 	</form>
+    }
 </div>

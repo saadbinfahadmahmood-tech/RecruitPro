@@ -3,6 +3,8 @@
     public class Interview
     {
         public int interview_id { get; set; }
+        public int? ceo_id { get; set; }
+        public DateTime? ceo_interview_date { get; set; }
         public int advertisement_id { get; set; }
         public string recruiter_id { get; set; } = null!;
         public DateTime interview_date { get; set; }

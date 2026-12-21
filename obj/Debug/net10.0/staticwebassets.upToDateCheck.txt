@@ -69,70 +69,70 @@ wwwroot\lib\tom-select\tom-select.complete.min.js.map
 wwwroot\lib\tom-select\tom-select.default.min.css
 wwwroot\lib\tom-select\tom-select.default.min.css.map
 wwwroot\templates\Candidate_Import_Sample.xlsx
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\css\Dashboard.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\css\site.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\favicon.ico
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\js\site.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.min.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery-validation\dist\additional-methods.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery-validation\dist\additional-methods.min.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery-validation\dist\jquery.validate.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery-validation\LICENSE.md
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery\dist\jquery.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery\dist\jquery.min.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery\dist\jquery.min.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery\dist\jquery.slim.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery\dist\jquery.slim.min.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery\dist\jquery.slim.min.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\jquery\LICENSE.txt
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\tom-select\tom-select.complete.min.js
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\tom-select\tom-select.complete.min.js.map
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\tom-select\tom-select.default.min.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\Recruit Pro\wwwroot\lib\tom-select\tom-select.default.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\css\Dashboard.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\css\site.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\favicon.ico
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\js\site.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.min.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery-validation\dist\additional-methods.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery-validation\dist\additional-methods.min.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery-validation\dist\jquery.validate.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery-validation\LICENSE.md
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery\dist\jquery.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery\dist\jquery.min.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery\dist\jquery.min.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery\dist\jquery.slim.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery\dist\jquery.slim.min.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery\dist\jquery.slim.min.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\jquery\LICENSE.txt
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\tom-select\tom-select.complete.min.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\tom-select\tom-select.complete.min.js.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\tom-select\tom-select.default.min.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\tom-select\tom-select.default.min.css.map

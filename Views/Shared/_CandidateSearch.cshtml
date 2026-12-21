@@ -1,0 +1,7 @@
+@model string
+<div class="candidate-search">
+    <label for="@(Model)-search">Search candidates</label>
+    <input id="@(Model)-search" type="search" placeholder="Name, CNIC or application ID"
+           data-candidate-search="@Model" aria-controls="@Model" autocomplete="off" />
+    <p id="@(Model)-empty" role="status" hidden>No candidates match your search.</p>
+</div>

@@ -531,3 +531,53 @@ td.bad { color: var(--danger); font-weight: 700; }
 .screening-progress[data-phase="error"] [data-screening-message] {
     color: var(--danger);
 }
+
+.ceo-candidates {
+    display: grid;
+    gap: 1rem;
+}
+.ceo-candidate {
+    padding: clamp(.85rem, 2vw, 1.5rem);
+    border: 1px solid #e0e3ea;
+    border-radius: .85rem;
+}
+.ceo-candidate-header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+.ceo-candidate-header h3,
+.ceo-candidate-header p {
+    margin: 0 0 .3rem;
+}
+.ceo-marks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: .55rem;
+    margin: .8rem 0 1rem;
+}
+.ceo-marks div {
+    padding: .65rem;
+    background: #f0f2f8;
+    border-radius: .55rem;
+}
+.ceo-marks dt { font-size: .86rem; }
+.ceo-marks dd {
+    margin: .25rem 0 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.ceo-decision-form {
+    display: grid;
+    gap: .45rem;
+    max-width: 30rem;
+}
+.ceo-decision-form button { justify-self: start; }
+
+.candidate-search { margin: .75rem 0; width: min(100%, 30rem); }
+.candidate-search label { display: block; margin-bottom: .3rem; }
+.candidate-search input { width: 100%; }
+[data-search-candidate][hidden] { display: none !important; }
+.ceo-decision-form { margin: .65rem 0 0; }

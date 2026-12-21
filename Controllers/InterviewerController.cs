@@ -93,13 +93,29 @@ namespace Recruit_Pro.Controllers
             else if (InterviewerDAL.SetPanelPassword(id, PasswordHasher.Hash(panelPassword)) == 0)
                 return NotFound();
             else
-                TempData["Success"] = "Panel password updated. The interviewer can sign in using their interviewer ID.";
+                TempData["Success"] = "Panel password updated. The interviewer can sign in using their full name.";
+            return RedirectToAction(nameof(Edit), new { id });
+        }
+
+        [HttpPost]
+        public IActionResult SetCeoAccess(int id, bool enabled)
+        {
+            if (InterviewerDAL.GetInterviewerByID(id) == null) return NotFound();
+            if (CeoDAL.SetAccount(id, enabled))
+                TempData["Success"] = enabled ? "CEO login enabled." : "CEO login disabled.";
+            else
+                TempData["Error"] = enabled ? "Set this account's password before enabling CEO login." : "CEO login is already disabled.";
             return RedirectToAction(nameof(Edit), new { id });
         }
 
         [HttpPost]
         public IActionResult Delete(int id)
         {
+            if (CeoDAL.HasAssignment(id) || CeoDAL.IsAccount(id))
+            {
+                TempData["Error"] = "A CEO account or assigned CEO cannot be deleted.";
+                return RedirectToAction(nameof(Index));
+            }
             try
             {
                 InterviewerDAL.DeleteInterviewer(id);

@@ -34,6 +34,7 @@
 @if (Model != null)
 {
 	<div class="lowerbox details">
+        <partial name="_CandidateSearch" model="@("attendance-rows")" />
         <a asp-controller="Attendance" asp-action="Export" asp-route-interviewId="@Model.interview_id" class="btn btn-secondary">Export attendance</a>
 		<form asp-controller="Attendance" asp-action="Save" method="post" style="width: 100%;">
 			@Html.AntiForgeryToken()
@@ -41,17 +42,17 @@
 			<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
 <table>
 				<thead><tr><th>Sr.</th><th>Candidate</th><th>CNIC</th><th>Attendance</th></tr></thead>
-				<tbody>
+				<tbody id="attendance-rows">
 					@{ int sr = 1; }
 					@foreach (Candidate_Interview ci in Model.CandidatesInterviews)
 					{
-						<tr>
+						<tr data-search-candidate="@ci.candidate_name @ci.cnic @ci.application_id">
 							<td>@sr</td>
 							<td>
                                 <a asp-controller="Candidate" asp-action="Details" asp-route-id="@ci.cnic" asp-route-sourceInterviewId="@Model.interview_id">@ci.candidate_name</a><br />
                                 <a asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@ci.cnic">Export profile</a>
                             </td>
-							<td>@ci.cnic<input type="hidden" name="cnic" value="@ci.cnic" /></td>
+							<td>@ci.cnic<input type="hidden" name="cnic" value="@ci.cnic" /><input type="hidden" name="initial_status" value="@((int)ci.attendance_status)" /></td>
 							<td>
 								<select name="status" style="width: 140px; height: 34px;">
 									<option value="13" selected="@(ci.attendance_status == AttendanceStatus.Present)">Present</option>

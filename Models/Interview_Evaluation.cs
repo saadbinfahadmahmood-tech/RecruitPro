@@ -6,6 +6,8 @@ namespace Recruit_Pro.Models
     {
         public int evaluation_id { get; set; }
         public int interview_id { get; set; }
+        public int application_id { get; set; }
+        public bool ceo_final { get; set; }
         public string cnic { get; set; } = string.Empty;
         public int interviewer_id { get; set; }
         public string interviewer_name { get; set; } = string.Empty;

@@ -17,6 +17,17 @@ namespace Recruit_Pro.Data_Access_Layer
                 rows.Columns.Contains("panel_password_hash") ? row["panel_password_hash"] as string : null);
         }
 
+        public static IReadOnlyList<(int Id, string Name, string Hash)> GetPortalCredentialsByName(string name, bool ceo) =>
+            SqlHelper.ExecuteQuery("""
+                SELECT ir.interviewer_id, ir.name, ir.panel_password_hash FROM interviewer ir
+                WHERE LOWER(TRIM(ir.name))=LOWER(@name)
+                    AND ir.panel_password_hash IS NOT NULL AND ir.panel_password_hash <> ''
+                    AND (@ceo=0 OR EXISTS (SELECT 1 FROM ceo_account ca WHERE ca.interviewer_id=ir.interviewer_id))
+                ORDER BY ir.interviewer_id LIMIT 11;
+                """, [SqlHelper.Param("@name", name), SqlHelper.Param("@ceo", ceo)])
+                .Rows.Cast<DataRow>().Select(row => (Convert.ToInt32(row["interviewer_id"]),
+                    row.Field<string>("name")!, row.Field<string>("panel_password_hash")!)).ToList();
+
         public static bool HasPanelPasswordColumn() =>
             SqlHelper.ExecuteQuery("""
                 SELECT 1 FROM information_schema.COLUMNS

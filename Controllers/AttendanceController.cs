@@ -43,17 +43,22 @@ namespace Recruit_Pro.Controllers
             int.TryParse(form["interview_id"], out interviewId);
             string[] cnics = form["cnic"].ToArray()!;
             string[] statuses = form["status"].ToArray()!;
-            int saved = 0;
-            for (int i = 0; i < cnics.Length && i < statuses.Length; i++)
+            string[] initial = form["initial_status"].ToArray()!;
+            if (InterviewDAL.GetInterviewByID(interviewId) == null) return NotFound();
+            if (cnics.Length != statuses.Length || cnics.Length != initial.Length) return BadRequest();
+
+            var changes = new Dictionary<string, AttendanceStatus>();
+            for (int i = 0; i < cnics.Length; i++)
             {
-                AttendanceStatus status;
-                if (Enum.TryParse<AttendanceStatus>(statuses[i], true, out status) && Enum.IsDefined(typeof(AttendanceStatus), status))
-                {
-                    InterviewDAL.UpdateAttendance(interviewId, cnics[i] ?? "", status);
-                    saved++;
-                }
+                if (!Enum.TryParse<AttendanceStatus>(statuses[i], true, out var status) || !Enum.IsDefined(status))
+                    return BadRequest();
+                if (!int.TryParse(initial[i], out int original) || (int)status != original)
+                    changes[cnics[i]] = status;
             }
-            TempData["Success"] = "Attendance saved for " + saved + " candidate(s).";
+
+            int saved = changes.Count == 0 ? 0 : InterviewDAL.UpdateAttendance(interviewId, changes, User);
+            if (saved > 0) AuditTrail.MarkRecorded(HttpContext);
+            TempData["Success"] = saved > 0 ? $"Updated attendance for {saved} candidate(s)." : "No attendance changes to save.";
             return RedirectToAction("Index", new { interviewId = interviewId });
         }
     }

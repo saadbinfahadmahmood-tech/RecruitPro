@@ -348,11 +348,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\DATA\\BSCS\\Semester 3 Resources\\Software Engineering\\Final Project\\Recruit Pro\\Recruit Pro.csproj",
+      "projectUniqueName": "D:\\DATA\\BSCS\\Semester 3 Resources\\Software Engineering\\Final Project\\RecruitPro - Git Repository\\RecruitPro\\Recruit Pro.csproj",
       "projectName": "Recruit Pro",
-      "projectPath": "D:\\DATA\\BSCS\\Semester 3 Resources\\Software Engineering\\Final Project\\Recruit Pro\\Recruit Pro.csproj",
+      "projectPath": "D:\\DATA\\BSCS\\Semester 3 Resources\\Software Engineering\\Final Project\\RecruitPro - Git Repository\\RecruitPro\\Recruit Pro.csproj",
       "packagesPath": "C:\\Users\\Sadi\\.nuget\\packages\\",
-      "outputPath": "D:\\DATA\\BSCS\\Semester 3 Resources\\Software Engineering\\Final Project\\Recruit Pro\\obj\\",
+      "outputPath": "D:\\DATA\\BSCS\\Semester 3 Resources\\Software Engineering\\Final Project\\RecruitPro - Git Repository\\RecruitPro\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
