@@ -1,43 +1,53 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @using Recruit_Pro.Models.enums__for_handling_lookups_
 @model ScreeningViewModel
 @{
-	ViewData["Title"] = "Intelligent Screening";
+	ViewData["Title"] = "Candidate screening";
+    if (Model.Advertisement is { } source)
+    {
+        ViewData["BackController"] = "Advertisement";
+        ViewData["BackAction"] = "Details";
+        ViewData["BackLabel"] = "Back to advertisement";
+        ViewData["BackRoute"] = new Dictionary<string, string> { ["id"] = source.advertisement_id.ToString() };
+    }
 }
-<div class="card upperbox">
-	<div class="left">
-		<h2>Intelligent Screening</h2>
-		<p>Check pending applications against the advertisement’s hiring criteria.</p>
-	</div>
-	<div class="right">
-		<form asp-controller="Screening" asp-action="Index" method="get" class="inline-form">
-			<select name="advertisementId" style="width: 360px;" data-searchable aria-label="Advertisement">
-				<option value="0">- select advertisement -</option>
-				@foreach (Advertisement ad in Model.Advertisements)
-				{
-					<option value="@ad.advertisement_id" selected="@(Model.Advertisement != null && Model.Advertisement.advertisement_id == ad.advertisement_id)">#@ad.advertisement_id - @ad.Position.title (@ad.posted_date.ToString("dd-MMM-yyyy"))</option>
-				}
-			</select>
-			<button type="submit" class="btn btn-primary">Show</button>
-		</form>
-		@if (Model.Advertisement != null)
-		{
-			<form asp-controller="Screening" asp-action="Run" method="post" class="inline-form">
-				@Html.AntiForgeryToken()
-				<input type="hidden" name="advertisementId" value="@Model.Advertisement.advertisement_id" />
-				<span>Pending applications</span>
-				<button type="submit" class="btn btn-success" data-confirm="Review pending applicants against this advertisement’s hiring criteria?" data-confirm-action="Run Intelligent Screening"
-                        disabled="@(Model.RunProgress is { Finished: false })">Run Intelligent Screening</button>
-			</form>
-		}
-	</div>
-</div>
+<header class="upperbox">
+    <div class="left">
+        <h1>Candidate screening</h1>
+        <p>Review applications against the hiring criteria and record HR decisions.</p>
+    </div>
+</header>
+@{
+    var picker = ("Screening", Model.Advertisement?.advertisement_id,
+        Model.Advertisements.Select(ad => (ad.advertisement_id, ad.Position.title, ad.posted_date)).ToList());
+}
+<partial name="_ReviewSelector" model="picker" />
+@if (Model.Advertisement != null)
+{
+    <section class="screen-panel screening-criteria" aria-labelledby="hiring-criteria-title">
+        <h2 id="hiring-criteria-title">Hiring criteria</h2>
+        <p>@(string.IsNullOrWhiteSpace(Model.Advertisement.hiring_criteria)
+            ? "No hiring criteria have been entered for this advertisement." : Model.Advertisement.hiring_criteria)</p>
+        @if (!Model.OllamaEnabled)
+        {
+            <p>Automated screening is unavailable. You can still review applications and record HR decisions.</p>
+        }
+        <a asp-controller="Advertisement" asp-action="Edit" asp-route-id="@Model.Advertisement.advertisement_id">Edit advertisement</a>
+        <form asp-controller="Screening" asp-action="Run" method="post" class="inline-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="advertisementId" value="@Model.Advertisement.advertisement_id" />
+            <span>Only pending applications will be assessed.</span>
+            <button type="submit" class="btn btn-success" data-confirm="Review pending applicants against this advertisement’s hiring criteria?" data-confirm-action="Run screening"
+                        disabled="@(!Model.OllamaEnabled || string.IsNullOrWhiteSpace(Model.Advertisement.hiring_criteria) || Model.RunProgress is { Finished: false })">Run screening</button>
+        </form>
+        <small>Evidence supports review. Only an HR decision changes eligibility.</small>
+    </section>
 
-@if (Model.RunProgress is { } progress && Model.RunId is Guid runId)
+    @if (Model.RunProgress is { } progress && Model.RunId is Guid runId)
 {
     <section class="screen-panel screening-progress" aria-labelledby="screening-progress-title"
              data-screening-progress data-phase="@progress.Phase" data-progress-url="@Url.Action("Progress", new { id = runId })">
-        <h3 id="screening-progress-title">Intelligent Screening progress</h3>
+        <h2 id="screening-progress-title">Screening progress</h2>
         <p data-screening-message role="status">@progress.Message</p>
         <progress class="screening-progress-bar" max="@progress.Total" value="@progress.Processed"
                   aria-labelledby="screening-progress-title"></progress>
@@ -47,36 +57,12 @@
             <div><dt>Failed</dt><dd data-screening-failed>@progress.Failed</dd></div>
             <div><dt>Skipped</dt><dd data-screening-skipped>@progress.Skipped</dd></div>
         </dl>
+        <a class="btn btn-secondary" data-review-refresh hidden asp-action="Index" asp-route-advertisementId="@Model.Advertisement.advertisement_id">Load latest reviews</a>
     </section>
 }
 
-@if (Model.Advertisement != null)
-{
-    <section class="screen-panel screening-criteria" aria-labelledby="hiring-criteria-title">
-        <h3 id="hiring-criteria-title">Advertisement hiring criteria</h3>
-        <p>@(string.IsNullOrWhiteSpace(Model.Advertisement.hiring_criteria)
-            ? "No hiring criteria have been entered for this advertisement." : Model.Advertisement.hiring_criteria)</p>
-        @if (!Model.OllamaEnabled)
-        {
-            <p>Intelligent Screening is disabled in this environment.</p>
-        }
-        <a asp-controller="Advertisement" asp-action="Edit" asp-route-id="@Model.Advertisement.advertisement_id">Edit advertisement</a>
-    </section>
-
     <section class="screen-panel" data-shortlist aria-labelledby="shortlist-title">
-        <h3 id="shortlist-title">Shortlist candidates</h3>
-        <div class="inline-form report-tools">
-            <label for="callingInterview">Calling sheet</label>
-            <select id="callingInterview" name="interviewId" form="shortlistFilters">
-                <option value="">Advertisement shortlist</option>
-                @foreach (var interview in Model.Interviews)
-                {
-                    <option value="@interview.interview_id">Interview #@interview.interview_id · @interview.interview_date.ToString("dd MMM yyyy HH:mm")</option>
-                }
-            </select>
-            <label class="inline-form"><input type="checkbox" name="eligibleOnly" value="true" checked form="shortlistFilters" /> Eligible only</label>
-            <button type="submit" asp-action="ExportCallingSheet" form="shortlistFilters" class="btn btn-secondary">Export calling sheet</button>
-        </div>
+        <h2 id="shortlist-title">Candidate shortlist</h2>
         <details class="screen-filter-panel" open="@(Model.Filter.Filters.Count > 0)" data-screen-filter-panel>
             <summary>Advanced candidate filters</summary>
             <form asp-action="Filter" method="post" id="shortlistFilters">
@@ -97,24 +83,42 @@
                 </div>
                 <template data-filter-template><partial name="_FilterRow" model="new ScreeningFilter()" /></template>
                 <div class="screen-filter-actions">
-                    <button type="button" class="btn btn-secondary" data-add-filter>+ Add filter</button>
+                    <button type="button" class="btn btn-secondary" data-add-filter>Add filter</button>
                     <a asp-action="Index" asp-route-advertisementId="@Model.Advertisement.advertisement_id" class="btn btn-secondary">Clear filters</a>
                     <button type="submit" class="btn btn-primary">Apply filters</button>
                 </div>
             </form>
         </details>
-        <p class="screen-result-count">@Model.Rows.Count of @Model.ApplicationCount applications</p>
+        <div class="export-scope">
+            <div class="inline-form report-tools">
+            <label for="callingInterview">Export scope</label>
+            <select id="callingInterview" name="interviewId" form="shortlistFilters">
+                <option value="">Advertisement shortlist</option>
+                @foreach (var interview in Model.Interviews)
+                {
+                    <option value="@interview.interview_id" data-roster-url="@Url.Action("Details", "Interview", new { id = interview.interview_id })">@interview.interview_date.ToString("d MMM yyyy · h:mm tt") · Interview ID @interview.interview_id</option>
+                }
+            </select>
+            <label class="inline-form"><input type="checkbox" name="eligibleOnly" value="true" checked form="shortlistFilters" /> Eligible only</label>
+            <button type="submit" asp-action="ExportCallingSheet" form="shortlistFilters" class="btn btn-secondary">Export calling sheet</button>
+        </div>
+            <p data-export-count role="status"></p>
+            <small>Export uses the advanced filters above and saved HR decisions. The quick filters and search below affect this page only.</small>
+        </div>
+        <p class="screen-result-count">Shortlist · @Model.Rows.Count of @Model.ApplicationCount @(Model.ApplicationCount == 1 ? "application" : "applications") <strong data-visible-count role="status"></strong></p>
+        <p class="notice notice-warning" data-unsaved-summary hidden role="status"></p>
         <div class="screen-tools" role="group" aria-label="Filter candidates">
             <button type="button" data-filter="all" class="btn btn-primary" aria-pressed="true">All candidates</button>
             <button type="button" data-filter="10" class="btn" aria-pressed="false">Eligible</button>
-            <button type="button" data-filter="11" class="btn" aria-pressed="false">Not eligible</button>
+            <button type="button" data-filter="11" class="btn" aria-pressed="false">Ineligible</button>
             <button type="button" data-filter="12" class="btn" aria-pressed="false">Pending</button>
-            <input type="search" class="search-field" data-shortlist-search placeholder="Search candidates…" aria-label="Search candidates" />
+            <label for="shortlistSearch" class="sr-only">Search within the shortlist</label><input id="shortlistSearch" type="search" class="search-field" data-shortlist-search placeholder="Search candidates…" aria-label="Search candidates" />
         </div>
         <div class="table-scroll screen-table" tabindex="0" role="region" aria-labelledby="shortlist-title">
             <table>
+                <caption class="sr-only">Shortlisted applications and HR decisions</caption>
                 <thead>
-                    <tr><th>ID</th><th>Candidate name</th><th>Profile</th><th>Eligibility</th><th>Remarks / evidence</th><th>HR decision</th></tr>
+                    <tr><th scope="col">ID</th><th scope="col">Candidate name</th><th scope="col">Profile</th><th scope="col">Eligibility</th><th scope="col">Assessment &amp; evidence</th><th scope="col">HR decision</th></tr>
                 </thead>
                 <tbody>
                     @foreach (var row in Model.Rows)
@@ -124,10 +128,10 @@
                         var (status, badgeClass) = eligibility switch
                         {
                             ApplicationEligibility.Eligible => ("Eligible", "badge-success"),
-                            ApplicationEligibility.InEligible => ("Not eligible", "badge-danger"),
+                            ApplicationEligibility.InEligible => ("Ineligible", "badge-danger"),
                             _ => ("Pending review", "badge-warning")
                         };
-                        <tr data-elig="@((int)eligibility)" data-candidate-search="@application.application_id @application.candidate_name @application.cnic @row.reasons">
+                        <tr data-elig="@((int)eligibility)" data-application="@application.application_id" data-candidate-search="@application.application_id @application.candidate_name @application.cnic @row.reasons">
                             <td>@application.application_id</td>
                             <th scope="row">@application.candidate_name</th>
                             <td>
@@ -144,7 +148,7 @@
                                 @if (row.Review is { } review)
                                 {
                                     <details>
-                                        <summary>Intelligent Screening · @review.Result</summary>
+                                        <summary>Screening result · @review.Result</summary>
                                         <ul>
                                             @foreach (var assessment in review.Evidence)
                                             {
@@ -162,17 +166,20 @@
                                 }
                             </td>
                             <td>
-                                <form asp-action="SetEligibility" method="post" class="hr-decision">
+                                <form asp-action="SetEligibility" method="post" class="hr-decision" aria-label="HR decision for @application.candidate_name">
                                     <input type="hidden" name="applicationId" value="@application.application_id" />
                                     <input type="hidden" name="advertisementId" value="@Model.Advertisement.advertisement_id" />
-                                    <select name="eligibility" aria-label="Decision for @application.candidate_name">
+                                    <strong class="row-context">@application.candidate_name · Application ID @application.application_id</strong>
+                                    <label for="eligibility-@application.application_id">Decision</label>
+                                    <select id="eligibility-@application.application_id" name="eligibility" aria-label="Decision for @application.candidate_name">
                                         <option value="10" selected="@(eligibility == ApplicationEligibility.Eligible)">Eligible</option>
-                                        <option value="11" selected="@(eligibility == ApplicationEligibility.InEligible)">Not eligible</option>
+                                        <option value="11" selected="@(eligibility == ApplicationEligibility.InEligible)">Ineligible</option>
                                         <option value="12" selected="@(eligibility == ApplicationEligibility.PendingReview)">Pending</option>
                                     </select>
-                                    <input name="comments" value="@application.comments_from_hr" placeholder="HR comment" maxlength="500"
+                                    <label for="comment-@application.application_id">HR comment</label>
+                                    <input id="comment-@application.application_id" name="comments" value="@application.comments_from_hr" placeholder="HR comment" maxlength="500"
                                            aria-label="HR comment for @application.candidate_name" />
-                                    <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+                                    <button type="submit" class="btn btn-secondary btn-sm" aria-label="Save decision for @application.candidate_name, application @application.application_id">Save decision</button>
                                 </form>
                             </td>
                         </tr>

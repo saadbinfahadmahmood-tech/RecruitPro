@@ -6,10 +6,12 @@
     string? role = ViewBag.Role;
 }
 <header class="upperbox">
-    <div><h1>Action log</h1><p>Account activity and recruitment actions. Times are in UTC.</p></div>
+    <div><h1>Action log</h1><p>All recruitment and account activity is shown in UTC.</p></div>
 </header>
-<section class="lowerbox details">
-    <form method="get" class="inline-form">
+<section class="lowerbox details audit-log">
+    <div class="upperbox">
+        <h2>@Model.Count @(Model.Count == 1 ? "event" : "events") <small>· Newest first</small></h2>
+        <form method="get" class="inline-form">
         <label for="role">Account role</label>
         <select id="role" name="role">
             <option value="">All roles</option>
@@ -20,19 +22,21 @@
         </select>
         <button class="btn btn-secondary" type="submit">Apply filter</button>
     </form>
+    </div>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Action log">
         <table>
-            <thead><tr><th>Time (UTC)</th><th>Account role</th><th>Actor</th><th>Action</th><th>Outcome</th><th>Target</th></tr></thead>
+                <caption class="sr-only">Action log</caption>
+            <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Account role</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Outcome</th><th scope="col">Target</th></tr></thead>
             <tbody>
                 @foreach (var entry in Model)
                 {
-                    <tr><td>@entry.OccurredAtUtc.ToString("dd-MMM-yyyy HH:mm:ss")</td><td>@entry.Role</td>
+                    <tr><td>@entry.OccurredAtUtc.ToString("d MMM yyyy, HH:mm:ss")</td><td>@entry.Role</td>
                         <td>@entry.ActorName <small>@entry.ActorId</small></td><td>@entry.Action</td>
-                        <td>@entry.Outcome</td><td>@entry.Target</td></tr>
+                        <td><span class="badge @(entry.Outcome == "Completed" ? "badge-success" : entry.Outcome == "Rejected" ? "badge-warning" : "badge-danger")">@entry.Outcome</span></td><td>@entry.Target</td></tr>
                 }
                 @if (Model.Count == 0)
                 {
-                    <tr><td colspan="6">No actions match the current filter.</td></tr>
+                    <tr><td colspan="6" class="empty-state">No actions match the current filter.</td></tr>
                 }
             </tbody>
         </table>

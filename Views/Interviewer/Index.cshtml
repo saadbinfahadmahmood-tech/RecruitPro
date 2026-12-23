@@ -1,26 +1,26 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @model List<Interviewer>
 @{
 	ViewData["Title"] = "Interviewers";
 }
-<div class="card upperbox">
-	<div class="left">
-		<h2>Interviewers</h2>
-		<p>Manage interview panel members</p>
-	</div>
-	<div class="right">
-		<div>
-			<a asp-controller="Interviewer" asp-action="Create" class="btn btn-primary">Add Interviewer</a>
-                    <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Import legacy data</a>
-			<a asp-controller="Interview" asp-action="Index" class="btn btn-secondary">Interviews</a>
-		</div>
-	</div>
-</div>
-<div class="card lowerbox">
-	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<header class="upperbox">
+    <div><h1>Interviewers</h1><p>Panel members and portal access</p></div>
+    <a asp-controller="Interviewer" asp-action="Create" class="btn btn-primary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add interviewer</a>
+</header>
+<section class="surface directory">
+    <div class="directory-bar">
+
+        <div class="toolbar">
+            <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Legacy import</a>
+            <a asp-controller="Interview" asp-action="Index" class="btn btn-secondary">Interviews</a>
+        </div>
+    </div>
+    <p class="meta"><strong>@(Model?.Count ?? 0)</strong> @(Model?.Count == 1 ? "interviewer" : "interviewers")</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Interviewers directory">
 <table>
+                <caption class="sr-only">Interviewers directory</caption>
 		<thead>
-			<tr><th>ID</th><th>Name</th><th>CNIC</th><th>Designation</th><th>Department</th><th>Organization</th><th>Contact</th><th>Actions</th></tr>
+			<tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">CNIC</th><th scope="col">Designation</th><th scope="col">Department</th><th scope="col">Organization</th><th scope="col">Contact</th><th scope="col">Actions</th></tr>
 		</thead>
 		<tbody>
 			@if (Model != null && Model.Count > 0)
@@ -29,16 +29,16 @@
 				{
 					<tr>
 						<td>@i.interviewer_id</td>
-						<td>@i.name</td>
-						<td>@i.cnic</td>
+						<th scope="row"><a asp-action="Edit" asp-route-id="@i.interviewer_id">@i.name</a></th>
+						<td class="record-id">@i.cnic</td>
 						<td>@i.designation</td>
 						<td>@i.department</td>
 						<td>@i.organization</td>
-						<td>@(i.cells.Count > 0 ? i.cells[0] : "-")</td>
+						<td>@(i.cells.Count > 0 ? i.cells[0] : "—")</td>
 						<td>
 							<div class="row-actions">
 								<a asp-controller="Interviewer" asp-action="Edit" asp-route-id="@i.interviewer_id" class="btn btn-sm btn-secondary">Edit</a>
-								<form asp-controller="Interviewer" asp-action="Delete" method="post" data-confirm="Delete this interviewer?">
+								<form asp-controller="Interviewer" asp-action="Delete" method="post" data-confirm="Delete interviewer @i.name (ID @i.interviewer_id)? This cannot be undone.">
 									@Html.AntiForgeryToken()
 									<input type="hidden" name="id" value="@i.interviewer_id" />
 									<button type="submit" class="btn btn-sm btn-danger">Delete</button>
@@ -50,9 +50,9 @@
 			}
 			else
 			{
-				<tr><td colspan="8" style="text-align: center;">No interviewers found.</td></tr>
+				<tr><td colspan="8" class="center">No interviewers found.</td></tr>
 			}
 		</tbody>
 	</table>
 </div>
-</div>
+</section>

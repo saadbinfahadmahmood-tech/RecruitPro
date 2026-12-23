@@ -1,4 +1,4 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @model DashboardStats
 @{
     ViewData["Title"] = "Dashboard";
@@ -6,66 +6,57 @@
 @section Styles {
     <link rel="stylesheet" href="~/css/Dashboard.css" asp-append-version="true" />
 }
-<div class="page-heading">
-    <h1>Dashboard</h1>
-</div>
+<header class="upperbox">
+    <h1>Recruitment overview</h1>
+    <span class="snapshot"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 6h18v15H3z M8 3v5 M16 3v5 M3 11h18"/></svg> @DateTime.Today.ToString("dddd, d MMMM yyyy")</span>
+</header>
 <div class="dashboard-content">
-	<div class="card stat-card">
-		<div class="stat-icon">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-4 0v2" /></svg>
-		</div>
-		<div class="stat-label">Active Positions</div>
-		<div class="stat-value">@Model.active_positions</div>
-	</div>
-
-	<div class="card stat-card">
-		<div class="stat-icon">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-		</div>
-		<div class="stat-label">Open Advertisements</div>
-		<div class="stat-value">@Model.open_advertisements</div>
-	</div>
-
-	<div class="card stat-card">
-		<div class="stat-icon">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
-		</div>
-		<div class="stat-label">Total Applicants</div>
-		<div class="stat-value">@Model.total_applicants</div>
-	</div>
-
-	<div class="card stat-card">
-		<div class="stat-icon">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4" /></svg>
-		</div>
-		<div class="stat-label">Shortlisted (Eligible)</div>
-		<div class="stat-value">@Model.shortlisted</div>
-	</div>
-
-	<div class="card stat-card">
-		<div class="stat-icon">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
-		</div>
-		<div class="stat-label">Interviews Scheduled</div>
-		<div class="stat-value">@Model.interviews_scheduled</div>
-	</div>
-
-	<div class="card stat-card" style="--card-accent:#e63946; --card-accent-bg:rgba(230,57,70,0.1);">
-		<div class="stat-icon">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
-		</div>
-		<div class="stat-label">Blacklisted</div>
-		<div class="stat-value">@Model.blacklisted</div>
-	</div>
-
-	<div class="action-card">
-		<div>
-			<h3>Quick Actions</h3>
-		</div>
-    
-		<a asp-controller="Position" asp-action="Create" class="btn btn-primary">Add New Position</a>
-		<a asp-controller="Advertisement" asp-action="Create" class="btn btn-primary">Add New Advertisement</a>
-		<a asp-controller="Candidate" asp-action="Create" class="btn btn-primary">Add New Candidate</a>
-	</div>
-
+    <section class="pipeline" aria-labelledby="volume">
+        <div class="toolbar"><h2 id="volume">Application review</h2><span>All advertisements</span></div>
+        <dl class="volume">
+            <div><dt>Applications</dt><dd>@Model.total_applicants.ToString("N0")</dd></div>
+            <div><dt>Eligible applications</dt><dd>@Model.shortlisted.ToString("N0")</dd></div>
+        </dl>
+        @if (Model.total_applicants > 0)
+        {
+            <progress max="@Model.total_applicants" value="@Model.shortlisted" aria-label="Eligible applications"></progress>
+            <p>@Model.shortlisted of @Model.total_applicants @(Model.total_applicants == 1 ? "application" : "applications") marked eligible by HR</p>
+        }
+        else
+        {
+            <p>No applications recorded yet.</p>
+        }
+        <a asp-controller="Screening" asp-action="Index" class="btn">Open screening <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </section>
+    <section class="quick surface">
+        <h2>Quick actions</h2>
+        <a asp-controller="Candidate" asp-action="Create"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2q0-4 8-4t8 4v2 M17 4q5 3 1 7 M20 15q2 1 2 4"/></svg>Add candidate<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></a>
+        <a asp-controller="Position" asp-action="Create"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V4h8v3 M3 11q9 5 18 0 M12 12v3"/></svg>Add position<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></a>
+        <a asp-controller="Advertisement" asp-action="Create"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3z M8 9v6l2 6H6l-2-6"/></svg>Add advertisement<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></a>
+    </section>
+    <section class="operations surface">
+        <h2>Recruitment activity</h2>
+        <div class="operations-list">
+            <a asp-controller="Position" asp-action="Index">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 7h18v14H3z M8 7V4h8v3 M3 11q9 5 18 0 M12 12v3"/></svg>
+                <span>Open positions<small>Review job requirements and locations</small></span>
+                <strong>@Model.active_positions.ToString("N0")</strong><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+            </a>
+            <a asp-controller="Advertisement" asp-action="Index">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3z M8 9v6l2 6H6l-2-6"/></svg>
+                <span>Unexpired advertisements<small>Check posting dates and hiring criteria</small></span>
+                <strong>@Model.open_advertisements.ToString("N0")</strong><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+            </a>
+            <a asp-controller="Interview" asp-action="Index">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 6h18v15H3z M8 3v5 M16 3v5 M3 11h18 M8 15h3v2H8z"/></svg>
+                <span>Upcoming interviews<small>Review rosters and panel assignments</small></span>
+                <strong>@Model.interviews_scheduled.ToString("N0")</strong><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+            </a>
+            <a asp-controller="Candidate" asp-action="Index">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2q0-4 8-4t8 4v2 M17 4q5 3 1 7 M20 15q2 1 2 4"/></svg>
+                <span>Blacklisted candidates<small>Check candidate status and application history</small></span>
+                <strong>@Model.blacklisted.ToString("N0")</strong><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+            </a>
+        </div>
+    </section>
 </div>

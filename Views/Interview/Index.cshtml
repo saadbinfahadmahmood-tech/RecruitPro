@@ -1,32 +1,30 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @model List<Interview>
 @{
 	ViewData["Title"] = "Interviews";
 }
-<div class="card upperbox">
-	<div class="left">
-		<h2>Interviews</h2>
-		<p>Schedule and manage interviews</p>
-	</div>
-	<div class="right">
-		<div>
-			<a asp-controller="Interview" asp-action="Create" class="btn btn-primary">Schedule Interview</a>
-                    <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Import legacy data</a>
-			<a asp-controller="Interviewer" asp-action="Index" class="btn btn-secondary">Interviewers</a>
-		</div>
-		<div class="table-search">
-			<form asp-controller="Interview" asp-action="Index" method="get">
-				<input type="search" placeholder="Search..." name="search" value="@ViewBag.Search" class="search-input" aria-label="Search interview records" />
-                <button type="submit" class="btn btn-secondary">Search</button>
-			</form>
-		</div>
-	</div>
-</div>
-<div class="card lowerbox">
-	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<header class="upperbox">
+    <div><h1>Interviews</h1><p>Interview schedule and rosters</p></div>
+    <a asp-controller="Interview" asp-action="Create" class="btn btn-primary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Schedule interview</a>
+</header>
+<section class="surface directory">
+    <div class="directory-bar">
+        <div class="table-search"><form asp-controller="Interview" asp-action="Index" method="get">
+				<label class="sr-only" for="list-search">Search interviews</label>
+                <input id="list-search" type="search" placeholder="Position, ID or date (d MMM yyyy)" name="search" value="@ViewBag.Search" class="search-input" aria-label="Search interview records" />
+                <button type="submit" class="btn btn-secondary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6"/></svg>Search</button>
+			</form></div>
+        <div class="toolbar">
+            <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Legacy import</a>
+            <a asp-controller="Interviewer" asp-action="Index" class="btn btn-secondary">Interviewers</a>
+        </div>
+    </div>
+    <p class="meta"><strong>@(Model?.Count ?? 0)</strong> @(Model?.Count == 1 ? "interview" : "interviews") @(string.IsNullOrWhiteSpace(ViewBag.Search as string) ? "" : $"matching “{ViewBag.Search}”")</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Interviews directory">
 <table>
+                <caption class="sr-only">Interviews directory</caption>
 		<thead>
-			<tr><th>ID</th><th>Position</th><th>Advertisement</th><th>Date &amp; Time</th><th>Candidates</th><th>Actions</th></tr>
+			<tr><th scope="col">ID</th><th scope="col">Position</th><th scope="col">Advertisement</th><th scope="col">Date and time</th><th scope="col">Candidates</th><th scope="col">Actions</th></tr>
 		</thead>
 		<tbody>
 			@if (Model != null && Model.Count > 0)
@@ -35,15 +33,15 @@
 				{
 					<tr>
 						<td>@i.interview_id</td>
-						<td>@i.position_title</td>
-						<td>#@i.advertisement_id</td>
-						<td>@i.interview_date.ToString("dd-MMM-yyyy HH:mm")</td>
+						<th scope="row"><a asp-action="Details" asp-route-id="@i.interview_id">@i.position_title</a></th>
+						<td>@i.advertisement_id</td>
+						<td>@i.interview_date.ToString("d MMM yyyy · h:mm tt")</td>
 						<td>@i.candidates_count</td>
 						<td>
 							<div class="row-actions">
 								<a asp-controller="Interview" asp-action="Details" asp-route-id="@i.interview_id" class="btn btn-sm btn-secondary">View</a>
 								<a asp-controller="Interview" asp-action="Edit" asp-route-id="@i.interview_id" class="btn btn-sm btn-secondary">Edit</a>
-								<form asp-controller="Interview" asp-action="Delete" method="post" data-confirm="Delete this interview?">
+								<form asp-controller="Interview" asp-action="Delete" method="post" data-confirm="Delete interview @i.position_title (ID @i.interview_id)? This cannot be undone.">
 									@Html.AntiForgeryToken()
 									<input type="hidden" name="id" value="@i.interview_id" />
 									<button type="submit" class="btn btn-sm btn-danger">Delete</button>
@@ -55,9 +53,9 @@
 			}
 			else
 			{
-				<tr><td colspan="6" style="text-align: center;">No interviews found.</td></tr>
+				<tr><td colspan="6" class="center">No interviews found.</td></tr>
 			}
 		</tbody>
 	</table>
 </div>
-</div>
+</section>

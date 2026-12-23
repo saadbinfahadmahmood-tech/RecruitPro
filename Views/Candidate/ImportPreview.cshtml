@@ -1,9 +1,10 @@
-﻿@model ImportPreviewViewModel
+@model ImportPreviewViewModel
 @{
     ViewData["BackController"] = "Candidate";
     ViewData["BackAction"] = "Import";
+    ViewData["BackRoute"] = new Dictionary<string, string> { ["advertisementId"] = Model.Report.AdvertisementId.ToString() };
     ViewData["BackLabel"] = "Back to candidate import";
-    ViewData["Title"] = "Import Preview";
+    ViewData["Title"] = "Import preview";
     ImportReport rep = Model.Report;
     List<string> levels = new List<string>();
     foreach (QualificationOption q0 in Model.QualificationOptions)
@@ -11,34 +12,24 @@
         if (!levels.Contains(q0.Level)) levels.Add(q0.Level);
     }
 }
-<style>
-    .imp-wrap { padding-top: 16px; }
-    .imp-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
-    .imp-stat { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 18px; min-width: 150px; }
-    .imp-stat b { display: block; font-size: 1.5rem; font-family: 'Syne', sans-serif; }
-    .imp-stat span { color: var(--text-secondary); font-size: .85rem; }
-    .imp-section { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 16px; }
-    .imp-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    .imp-table th, .imp-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    .imp-table select { max-width: 380px; width: 100%; padding: 6px; }
-    .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: .78rem; font-weight: 600; color: #fff; }
-    .tag-new { background: var(--success); } .tag-existing { background: var(--accent); }
-    .tag-skip { background: var(--text-muted); } .tag-error { background: var(--danger); }
-    .msg-err { color: var(--danger); } .msg-warn { color: #b36b00; }
-    .imp-actions { display: flex; gap: 12px; margin: 16px 0; }
-</style>
+
 
 <div class="imp-wrap">
-    <h2>Import Preview</h2>
-    <p>File <b>@Model.FileName</b> &rarr; Advertisement <b>#@rep.AdvertisementId - @rep.AdvertisementTitle</b>. <em>Nothing has been saved yet.</em></p>
+    <h1>Import preview</h1>
+    <p><strong>@Model.FileName</strong> · @rep.AdvertisementTitle · Advertisement ID @rep.AdvertisementId</p>
+    <p>Review the rows below before importing. No changes have been saved.</p>
 
     <div class="imp-stats">
+        <div class="imp-stat"><b>@rep.ImportableRows</b><span>Valid for import</span></div>
+        <div class="imp-stat"><b>@(rep.Rows.Count - rep.ImportableRows)</b><span>Skipped in total</span></div>
+        <div class="imp-stat"><b>@rep.Rows.Count(r => r.Errors.Any(e => e.Contains("blacklisted", StringComparison.OrdinalIgnoreCase)))</b><span>Blocked candidates</span></div>
+        <div class="imp-stat"><b>@rep.Rows.Count(r => r.Errors.Count > 0 || r.Warnings.Count > 0)</b><span>Rows with issues</span></div>
         <div class="imp-stat"><b>@rep.Rows.Count</b><span>Rows read</span></div>
         <div class="imp-stat"><b>@rep.Count(ImportOutcome.NewCandidate)</b><span>New candidates</span></div>
-        <div class="imp-stat"><b>@rep.Count(ImportOutcome.ExistingCandidate)</b><span>Existing (application only)</span></div>
+        <div class="imp-stat"><b>@rep.Count(ImportOutcome.ExistingCandidate)</b><span>Existing candidates to link</span></div>
         <div class="imp-stat"><b>@rep.Count(ImportOutcome.AlreadyApplied)</b><span>Already applied</span></div>
         <div class="imp-stat"><b>@rep.Count(ImportOutcome.DuplicateInFile)</b><span>Duplicates in file</span></div>
-        <div class="imp-stat"><b>@rep.Count(ImportOutcome.Error)</b><span>Rows with errors (skipped)</span></div>
+        <div class="imp-stat"><b>@rep.Count(ImportOutcome.Error)</b><span>Errors, including blocked rows</span></div>
         <div class="imp-stat"><b>@rep.RowsWithWarnings</b><span>Rows with warnings</span></div>
     </div>
 
@@ -48,20 +39,22 @@
 
         @if (rep.UnmappedDegrees.Count > 0)
         {
-            <div class="imp-section">
-                <h3>Degrees not in your qualification list (@rep.UnmappedDegrees.Count)</h3>
+            <p class="muted">Issue counts can overlap. Review each flagged row before confirming.</p>
+    <div class="imp-section">
+                <h2>Degrees not in your qualification list (@rep.UnmappedDegrees.Count)</h2>
                 <p style="margin:6px 0 12px;">
                     The degree text is always saved exactly as the candidate typed it. Choosing a match also files the candidate's degree under a
                     qualification, and the choice is <b>remembered</b> so the same text is matched automatically next time.
-                    Leave "Keep unclassified" if you don't want to classify it.
+                    Choose “Keep the degree title only” to leave the degree unclassified.
                 </p>
                 @if (!string.IsNullOrEmpty(Model.AiMessage))
                 {
                     <p class="msg-warn" style="margin-bottom:10px;">@Model.AiMessage</p>
                 }
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Degree mapping">
 <table class="imp-table">
-                    <thead><tr><th>Degree in sheet</th><th>Used</th><th>Import as</th></tr></thead>
+                <caption class="sr-only">Degree mapping</caption>
+                    <thead><tr><th scope="col">Degree in workbook</th><th scope="col">Used</th><th scope="col">Import as</th></tr></thead>
                     <tbody>
                     @foreach (UnmappedDegree u in rep.UnmappedDegrees)
                     {
@@ -70,9 +63,9 @@
                             <td>@u.Count x</td>
                             <td>
                                 <select name="degreeChoices" class="deg-choice" onchange="toggleNew(this)" data-searchable aria-label="Qualification match">
-                                    <option value="0" selected="@(u.SuggestedId == null && u.SuggestedNewName == null)">Keep unclassified (title only)</option>
+                                    <option value="0" selected="@(u.SuggestedId == null && u.SuggestedNewName == null)">Keep the degree title only</option>
                                     <option value="-1">Skip this degree</option>
-                                    <option value="new" selected="@(u.SuggestedId == null && u.SuggestedNewName != null)">Create a new qualification...</option>
+                                    <option value="new" selected="@(u.SuggestedId == null && u.SuggestedNewName != null)">Create a new qualification</option>
                                     @foreach (string level in levels)
                                     {
                                         <optgroup label="@level">
@@ -95,8 +88,8 @@
                                     <div class="msg-warn">AI: no existing match. @u.Reason</div>
                                 }
                                 <div class="newbox" style="display:none; margin-top:6px;">
-                                    <input type="text" name="newNames" value="@u.SuggestedNewName" placeholder="New qualification name" style="width:100%; max-width:380px; padding:6px;" />
-                                    <select name="newLevels" style="margin-top:4px;">
+                                    <input type="text" name="newNames" aria-label="New qualification name" value="@u.SuggestedNewName" placeholder="New qualification name" style="width:100%; max-width:380px; padding:6px;" />
+                                    <select name="newLevels" aria-label="Qualification level" style="margin-top:4px;">
                                         @foreach (LookupOption l in Model.Levels)
                                         {
                                             <option value="@l.Id" selected="@(u.SuggestedLevelId == l.Id)">@l.Name</option>
@@ -125,20 +118,14 @@
             </script>
         }
 
-        <div class="imp-actions">
-            @if (rep.ImportableRows > 0)
-            {
-                <button type="submit" class="btn btn-primary">Confirm import of @rep.ImportableRows candidate(s)</button>
-            }
-            <a asp-controller="Candidate" asp-action="Import" asp-route-advertisementId="@rep.AdvertisementId" class="btn btn-secondary">Cancel</a>
-        </div>
-    </form>
 
-    <div class="imp-section" style="overflow-x:auto;">
-        <h3>Row details</h3>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+
+    <div class="imp-section" >
+        <h2>Row details</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Import rows">
 <table class="imp-table">
-            <thead><tr><th>Row</th><th>CNIC</th><th>Name</th><th>Result</th><th>Qual.</th><th>Exp.</th><th>Eligibility</th><th>Notes</th></tr></thead>
+                <caption class="sr-only">Import rows</caption>
+            <thead><tr><th scope="col">Row</th><th scope="col">CNIC</th><th scope="col">Name</th><th scope="col">Result</th><th scope="col">Qualifications</th><th scope="col">Experience</th><th scope="col">Eligibility</th><th scope="col">Notes</th></tr></thead>
             <tbody>
             @foreach (ImportRowResult row in rep.Rows)
             {
@@ -155,7 +142,7 @@
                     <td><span class="tag @tagClass">@label</span></td>
                     <td>@row.QualificationsFound</td>
                     <td>@row.ExperiencesFound</td>
-                    <td>@row.Eligibility</td>
+                    <td>@(row.Eligibility switch { "PendingReview" => "Pending review", "InEligible" => "Ineligible", _ => row.Eligibility })</td>
                     <td>
                         @foreach (string e in row.Errors) { <div class="msg-err">@e</div> }
                         @foreach (string w in row.Warnings) { <div class="msg-warn">@w</div> }
@@ -166,4 +153,16 @@
         </table>
 </div>
     </div>
+
+        <div class="notice">
+            <p>Confirming adds applications for up to @rep.ImportableRows valid @(rep.ImportableRows == 1 ? "row" : "rows"). New profiles are created where needed. Existing profiles stay unchanged. Positive degree matches are remembered for later imports. Each row saves separately, so some may fail while others succeed.</p>
+        </div>
+        <div class="imp-actions">
+            @if (rep.ImportableRows > 0)
+            {
+                <button type="submit" class="btn btn-primary">Import @rep.ImportableRows valid @(rep.ImportableRows == 1 ? "row" : "rows")</button>
+            }
+            <a asp-controller="Candidate" asp-action="Import" asp-route-advertisementId="@rep.AdvertisementId" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
 </div>

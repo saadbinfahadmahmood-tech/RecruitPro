@@ -2,13 +2,14 @@
 <section class="selection-panel" data-selection-table aria-labelledby="@(Model.Id)-title">
     <div class="selection-heading">
         <div>
-            <h3 id="@(Model.Id)-title">@Model.Title</h3>
+            <h2 id="@(Model.Id)-title">@Model.Title</h2>
             <p>@Model.Description</p>
         </div>
         @if (Model.Rows.Count > 0)
         {
+            <label class="field">@Model.SearchLabel
             <input type="search" class="search-field" data-selection-search
-                   placeholder="@Model.SearchLabel" aria-label="@Model.SearchLabel" />
+                   placeholder="@Model.SearchLabel" aria-label="@Model.SearchLabel" /></label>
         }
     </div>
     @if (Model.Rows.Count == 0)
@@ -19,6 +20,7 @@
     {
         <div class="table-scroll selection-scroll" tabindex="0" role="region" aria-labelledby="@(Model.Id)-title">
             <table>
+                <caption class="sr-only">@Model.Title</caption>
                 <thead>
                     <tr>
                         <th scope="col" class="select-cell">
@@ -50,5 +52,9 @@
             </table>
         </div>
         <p class="selection-count" data-selection-count role="status">@Model.Rows.Count(row => row.Selected) selected</p>
+        <details class="selection-review">
+            <summary>Review everyone included in this submission</summary>
+            <ul data-selected-names></ul>
+        </details>
     }
 </section>

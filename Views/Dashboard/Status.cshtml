@@ -13,10 +13,14 @@
         _ => ("Something went wrong", "Try again in a moment.")
     };
 }
-<section class="notice notice-error" role="alert">
-    <div><h1>@title</h1><p>@message</p></div>
+<section class="surface recovery">
+    <span class="eyebrow">Request status · @Model</span>
+    <div class="notice notice-error" role="alert">
+        <div><h1>@title</h1><p>@message</p></div>
+    </div>
+    <nav class="page-nav" aria-label="Back navigation">
+        <a class="back-link" asp-controller="Dashboard" asp-action="Index">← Recruiter dashboard</a>
+        <a class="back-link" asp-controller="Panel" asp-action="Index">Interviewer portal</a>
+        <a class="back-link" asp-controller="Ceo" asp-action="Index">CEO portal</a>
+    </nav>
 </section>
-<nav class="page-nav" aria-label="Back navigation">
-    <a class="back-link" asp-controller="Dashboard" asp-action="Index">← Recruiter dashboard</a>
-    <a class="back-link" asp-controller="Panel" asp-action="Index">Interviewer portal</a>
-</nav>

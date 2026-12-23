@@ -1,39 +1,36 @@
-﻿@using Recruit_Pro.Models;
+@using Recruit_Pro.Models;
 @model List<Candidate>
-<div class="card upperbox">
-    <div class="left">
-        <h2>Candidate</h2>
-        <p>Manage Candidates </p>
-    </div>
-    <div class="right">
-        <div>
-            <a asp-controller="Candidate" asp-action="Create" class="btn btn-primary" style="margin-right: 15px;">Add Candidate</a>
-            <a asp-controller="Candidate" asp-action="Import" class="btn btn-primary" style="margin-right: 15px;">Import Candidates</a>
-            <a asp-controller="Candidate" asp-action="Export" asp-route-search="@ViewBag.Search" class="btn btn-secondary">Export</a>
-                    <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Import legacy data</a>
-        </div>
-        <div class="table-search">
-            <form asp-controller="Candidate" asp-action="Index" method="get">
-                <input type="search" placeholder="Search" name="search" value="@ViewBag.Search" class="search-input" aria-label="Search candidate records" />
-                <button type="submit" class="btn btn-secondary">Search</button>
-            </form>
+<header class="upperbox">
+    <div><h1>Candidates</h1><p>Candidate profiles and contact details</p></div>
+    <a asp-controller="Candidate" asp-action="Create" class="btn btn-primary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add candidate</a>
+</header>
+<section class="surface directory">
+    <div class="directory-bar">
+        <div class="table-search"><form asp-controller="Candidate" asp-action="Index" method="get">
+                <label class="sr-only" for="list-search">Search candidates</label>
+                <input id="list-search" type="search" placeholder="Name, CNIC, email, phone or domicile" name="search" value="@ViewBag.Search" class="search-input" aria-label="Search candidate records" />
+                <button type="submit" class="btn btn-secondary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6"/></svg>Search</button>
+            </form></div>
+        <div class="toolbar">
+            <a asp-controller="Candidate" asp-action="Import" class="btn btn-secondary">Import candidates</a>
+            <a asp-controller="Candidate" asp-action="Export" asp-route-search="@ViewBag.Search" class="btn btn-secondary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 15v5h16v-5 M12 15V3 M6 9l6 6 6-6"/></svg>Export results</a>
+            <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Legacy import</a>
         </div>
     </div>
-
-</div>
-<div class="card lowerbox">
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+    <p class="meta"><strong>@(Model?.Count ?? 0)</strong> @(Model?.Count == 1 ? "candidate" : "candidates") @(string.IsNullOrWhiteSpace(ViewBag.Search as string) ? "" : $"matching “{ViewBag.Search}”")</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Candidates directory">
 <table>
+                <caption class="sr-only">Candidates directory</caption>
         <thead>
             <tr>
-                <th>Sr.</th>
-                <th>Name</th>
-                <th>CNIC</th>
-                <th>Domicile</th>
-                <th>Contact</th>
-                <th>Email</th>
-                <th>Status</th>
-                <th style="text-align: center;">Actions</th>
+                <th scope="col">No.</th>
+                <th scope="col">Name</th>
+                <th scope="col">CNIC</th>
+                <th scope="col">Domicile</th>
+                <th scope="col">Contact</th>
+                <th scope="col">Email</th>
+                <th scope="col">Status</th>
+                <th class="center">Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -44,18 +41,18 @@
                 {
                     <tr>
                         <td>@srNo</td>
-                        <td>@c.name</td>
-                        <td>@c.cnic</td>
+                        <th scope="row"><a asp-action="Details" asp-route-id="@c.cnic">@c.name</a></th>
+                        <td class="record-id">@c.cnic</td>
                         <td>@c.domicile</td>
-                        <td>@(c.CandidateCell.Count > 0 ? c.CandidateCell[0] : "-")</td>
+                        <td>@(c.CandidateCell.Count > 0 ? c.CandidateCell[0] : "—")</td>
                         <td>@c.email</td>
-                        <td>@c.status</td>
+                        <td><span class="badge @(c.status.ToString() == "Active" ? "badge-success" : c.status.ToString() == "Blacklisted" ? "badge-danger" : "")">@c.status</span></td>
                         <td>
                             <div class="row-actions"><a class="btn btn-secondary btn-sm" asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@c.cnic">Export profile</a>
                                 <a asp-controller="Candidate" asp-action="Details" asp-route-id="@c.cnic" class="btn btn-sm btn-secondary">View</a>
                                 <a asp-controller="Candidate" asp-action="Edit" asp-route-id="@c.cnic" class="btn btn-sm btn-secondary">Edit</a>
 
-                                <form asp-controller="Candidate" asp-action="Delete" method="post" data-confirm="Delete this candidate?">
+                                <form asp-controller="Candidate" asp-action="Delete" method="post" data-confirm="Delete candidate @c.name (ID @c.cnic)? This cannot be undone.">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@c.cnic" />
                                     <button type="submit" class="btn btn-sm btn-danger">Delete</button>
@@ -69,10 +66,10 @@
             else
             {
                 <tr>
-                    <td colspan="8" style="text-align: center;">No candidates found.</td>
+                    <td colspan="8" class="empty-state">No candidates found.</td>
                 </tr>
             }
         </tbody>
     </table>
 </div>
-</div>
+</section>

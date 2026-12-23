@@ -1,37 +1,34 @@
-﻿@using Recruit_Pro.Models;
+@using Recruit_Pro.Models;
 @model List<Position>
-<div class="card upperbox">
-	<div class="left">
-		<h2>Positions</h2>
-		<p>Manage Positions</p>
-	</div>
-	<div class="right">
-		<div>
-		<a asp-controller="Position" asp-action="Create" class="btn btn-primary" >Add Position</a>
-                    <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Import legacy data</a>
-		<a asp-controller="Position" asp-action="Export" asp-route-search="@ViewBag.Search" class="btn btn-secondary">Export</a>
-		</div>
-		<div class="table-search">
-			<form asp-controller="Position" asp-action="Index" method="get">
-				<input type="search" placeholder="Search..." name="search" value="@ViewBag.Search" class="search-input" aria-label="Search position records" />
-                <button type="submit" class="btn btn-secondary">Search</button>
-			</form>
-		</div>
-	</div>
-
-</div>
-<div class="card lowerbox">
-	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+<header class="upperbox">
+    <div><h1>Positions</h1><p>Roles and hiring requirements</p></div>
+    <a asp-controller="Position" asp-action="Create" class="btn btn-primary" ><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add position</a>
+</header>
+<section class="surface directory">
+    <div class="directory-bar">
+        <div class="table-search"><form asp-controller="Position" asp-action="Index" method="get">
+				<label class="sr-only" for="list-search">Search positions</label>
+                <input id="list-search" type="search" placeholder="Job title, department, ID or description" name="search" value="@ViewBag.Search" class="search-input" aria-label="Search position records" />
+                <button type="submit" class="btn btn-secondary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6"/></svg>Search</button>
+			</form></div>
+        <div class="toolbar">
+            <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Legacy import</a>
+            <a asp-controller="Position" asp-action="Export" asp-route-search="@ViewBag.Search" class="btn btn-secondary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 15v5h16v-5 M12 15V3 M6 9l6 6 6-6"/></svg>Export results</a>
+        </div>
+    </div>
+    <p class="meta"><strong>@(Model?.Count ?? 0)</strong> @(Model?.Count == 1 ? "position" : "positions") @(string.IsNullOrWhiteSpace(ViewBag.Search as string) ? "" : $"matching “{ViewBag.Search}”")</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Positions directory">
 <table>
+                <caption class="sr-only">Positions directory</caption>
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Position Name</th>
-                <th>Department</th>
-                <th>Description</th>
-                <th>Status</th>
-                <th>Remarks</th>
-                <th>Actions</th>
+                <th scope="col">ID</th>
+                <th scope="col">Position</th>
+                <th scope="col">Department</th>
+                <th scope="col">Description</th>
+                <th scope="col">Status</th>
+                <th scope="col">Remarks</th>
+                <th scope="col">Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -41,17 +38,17 @@
                 {
                     <tr>
                         <td>@p.position_id</td>
-                        <td>@p.title</td>
+                        <th scope="row"><a asp-action="Details" asp-route-id="@p.position_id">@p.title</a></th>
                         <td>@p.department</td>
-                        <td>@p.description</td>
-                        <td>@p.status</td>
-                        <td>@p.remarks</td>
+                        <td class="prose-cell">@if (p.description?.Length > 90) { <details><summary>@(p.description.Substring(0, 80))…</summary><p>@p.description</p></details> } else { @p.description }</td>
+                        <td><span class="badge @(p.status.ToString() == "Open" ? "badge-success" : p.status.ToString() == "OnHold" ? "badge-warning" : "")">@(p.status.ToString() == "OnHold" ? "On hold" : p.status.ToString())</span></td>
+                        <td class="prose-cell">@if (p.remarks?.Length > 90) { <details><summary>@(p.remarks.Substring(0, 80))…</summary><p>@p.remarks</p></details> } else { @p.remarks }</td>
                         <td>
                             <div class="row-actions">
                                 <a asp-controller="Position" asp-action="Details" asp-route-id="@p.position_id" class="btn btn-sm btn-secondary">View</a>
                                 <a asp-controller="Position" asp-action="Edit" asp-route-id="@p.position_id" class="btn btn-sm btn-secondary">Edit</a>
 
-                                <form asp-controller="Position" asp-action="Delete"  method="post" data-confirm="Delete this position?">
+                                <form asp-controller="Position" asp-action="Delete"  method="post" data-confirm="Delete position @p.title (ID @p.position_id)? This cannot be undone.">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@p.position_id" />
                                     <button type="submit" class="btn btn-sm btn-danger">Delete</button>
@@ -64,11 +61,11 @@
             else
             {
                 <tr>
-                    <td colspan="7" style="text-align: center;">No positions found.</td>
+                    <td colspan="7" class="center">No positions found.</td>
                 </tr>
             }
         </tbody>
     </table>
 </div>
 
-</div>
+</section>

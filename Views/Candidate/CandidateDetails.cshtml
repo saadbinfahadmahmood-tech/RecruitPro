@@ -1,27 +1,44 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @using Recruit_Pro.Models.enums__for_handling_lookups_
 @using Recruit_Pro.Data_Access_Layer
 @model Candidate
 @{
-	ViewData["Title"] = "Candidate Details";
+	ViewData["Title"] = "Candidate details";
     if (int.TryParse(Context.Request.Query["screeningAdvertisementId"], out var advertisementId))
     {
         ViewData["BackController"] = "Screening";
         ViewData["BackLabel"] = "Back to shortlist";
         ViewData["BackRoute"] = new Dictionary<string, string> { ["advertisementId"] = advertisementId.ToString() };
     }
+    else if (int.TryParse(Context.Request.Query["sourceAdvertisementId"], out var sourceAd))
+    {
+        ViewData["BackController"] = "Advertisement";
+        ViewData["BackAction"] = "Details";
+        ViewData["BackLabel"] = "Back to advertisement";
+        ViewData["BackRoute"] = new Dictionary<string, string> { ["id"] = sourceAd.ToString() };
+    }
     else if (int.TryParse(Context.Request.Query["sourceInterviewId"], out var interviewId))
     {
+        var origin = Context.Request.Query["from"].ToString();
+        if (origin is "Attendance" or "Evaluation")
+        {
+            ViewData["BackController"] = origin;
+            ViewData["BackLabel"] = "Back to " + origin.ToLowerInvariant();
+            ViewData["BackRoute"] = new Dictionary<string, string> { ["interviewId"] = interviewId.ToString() };
+        }
+        else
+        {
         ViewData["BackController"] = "Interview";
         ViewData["BackAction"] = "Details";
         ViewData["BackLabel"] = "Back to interview details";
         ViewData["BackRoute"] = new Dictionary<string, string> { ["id"] = interviewId.ToString() };
+        }
     }
 }
 <div class="upperbox">
 	<div class="left">
-		<h2>@Model.name</h2>
-		<p>@Model.cnic</p>
+		<h1>@Model.name</h1>
+		<p>@Model.cnic · <span class="badge">@Model.status</span></p>
 	</div>
 	<div class="right">
         <a asp-action="ExportDetails" asp-route-id="@Model.cnic" class="btn btn-secondary">Export candidate profile</a>

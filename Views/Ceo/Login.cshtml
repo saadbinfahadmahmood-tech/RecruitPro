@@ -3,12 +3,13 @@
     ViewData["Title"] = "Chief Executive Officer login";
     ViewData["LoginPage"] = true;
 }
-<section class="login-card" aria-labelledby="login-title">
+<partial name="_AccessArt" />
+        <section class="login-card" aria-labelledby="login-title">
     <nav class="page-nav" aria-label="Back navigation">
-        <a class="back-link" asp-controller="Authentications" asp-action="Index"><span aria-hidden="true">←</span> Back to recruiter login</a>
+        <a class="back-link" asp-controller="Authentications" asp-action="Index"><span aria-hidden="true">←</span> Recruiter sign-in</a>
     </nav>
-    <img class="login-logo" src="~/assets/Recruit%20Pro.png" alt="Recruit Pro" />
-    <h1 id="login-title">Chief Executive Officer login</h1>
+    <partial name="_Brand" />
+    <h1 id="login-title">CEO sign-in</h1>
     <p>Review candidates recommended by the initial panel and record final hiring decisions.</p>
     <partial name="_Alerts" />
     <form asp-action="Login" method="post" class="login-form">

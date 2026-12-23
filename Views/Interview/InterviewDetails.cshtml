@@ -1,15 +1,15 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @using Recruit_Pro.Models.enums__for_handling_lookups_
 @model Interview
 @{
-	ViewData["Title"] = "Interview Details";
+	ViewData["Title"] = "Interview details";
 	ViewData["BackLabel"] = "Back to interviews";
 	List<Application> addable = ViewBag.Addable as List<Application> ?? new List<Application>();
 }
 <div class="upperbox">
 	<div class="left">
-		<h2>Interview #@Model.interview_id</h2>
-		<p>@Model.position_title - @Model.interview_date.ToString("dd-MMM-yyyy HH:mm")</p>
+		<h1>@Model.position_title</h1>
+		<p>Interview ID @Model.interview_id · @Model.interview_date.ToString("d MMM yyyy · h:mm tt")</p>
 	</div>
 	<div class="right">
 		<div>
@@ -23,42 +23,43 @@
 </div>
 <div class="lowerbox details">
 	<div class="details-grid">
-		<div><span>Advertisement</span><a asp-controller="Advertisement" asp-action="Details" asp-route-id="@Model.advertisement_id">#@Model.advertisement_id</a></div>
+		<div><span>Advertisement</span><a asp-controller="Advertisement" asp-action="Details" asp-route-id="@Model.advertisement_id">@Model.advertisement_id</a></div>
 		<div><span>Position</span>@Model.position_title</div>
         <div><span>CEO for final evaluation</span>@(Model.ceo_id is int ceoId
-            ? Recruit_Pro.Data_Access_Layer.InterviewerDAL.GetInterviewerByID(ceoId)?.name ?? $"Account #{ceoId}"
+            ? Recruit_Pro.Data_Access_Layer.InterviewerDAL.GetInterviewerByID(ceoId)?.name ?? $"Account ID {ceoId}"
             : "Unassigned. Edit this interview to assign a CEO.")</div>
-        <div><span>CEO interview date</span>@(Model.ceo_interview_date?.ToString("dd-MMM-yyyy HH:mm") ?? "To be scheduled")</div>
+        <div><span>CEO interview date</span>@(Model.ceo_interview_date?.ToString("d MMM yyyy · h:mm tt") ?? "To be scheduled")</div>
 		<div class="wide">
 			<span>Initial panel</span>
 			@foreach (Interviewer i in Model.interviewers)
 			{
-				<div>@i.name - @i.designation, @i.department (@i.organization)</div>
+				<div>@i.name · @i.designation, @i.department (@i.organization)</div>
 			}
 			@if (Model.interviewers.Count == 0) { @:-
 			}
 		</div>
 	</div>
 
-	<h3 style="margin: 20px 0 10px;">Candidates (@Model.CandidatesInterviews.Count)</h3>
-	<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+	<h2 class="section-break">Candidates (@Model.CandidatesInterviews.Count)</h2>
+	<div class="table-scroll" tabindex="0" role="region" aria-label="Interview roster" data-roster>
 <table>
-		<thead><tr><th>Sr.</th><th>Candidate</th><th>CNIC</th><th>Attendance</th><th>Avg. marks / 50</th><th>Decision</th><th></th></tr></thead>
+                <caption class="sr-only">Interview roster</caption>
+		<thead><tr><th scope="col">No.</th><th scope="col">Candidate</th><th scope="col">CNIC</th><th scope="col">Attendance</th><th scope="col">Average / 50 (including drafts)</th><th scope="col">Hiring decision</th><th scope="col">Roster action</th></tr></thead>
 		<tbody>
 			@{ int sr = 1; }
 			@foreach (Candidate_Interview ci in Model.CandidatesInterviews)
 			{
-				<tr>
-					<td>@sr</td>
+				<tr data-application="@ci.application_id">
+                        <td>@sr</td>
 					<td><a asp-controller="Candidate" asp-action="Details" asp-route-id="@ci.cnic" asp-route-sourceInterviewId="@Model.interview_id">@ci.candidate_name</a><br /><a asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@ci.cnic">Export profile</a></td>
 					<td>@ci.cnic</td>
 					<td>@ci.attendance_status</td>
-					<td>@(ci.evaluations_count > 0 ? ci.total_marks.ToString() : "-")</td>
+					<td>@(ci.evaluations_count > 0 ? ci.total_marks.ToString() : "—")</td>
 					<td>@ci.status</td>
 					<td>
                         @if (!ci.ceo_final)
                         {
-						<form asp-controller="Interview" asp-action="RemoveCandidate" method="post" data-confirm="Remove this candidate from the interview?">
+						<form asp-controller="Interview" asp-action="RemoveCandidate" method="post" data-confirm="Remove @ci.candidate_name (application @ci.application_id) from interview ID @Model.interview_id?">
 							@Html.AntiForgeryToken()
 							<input type="hidden" name="id" value="@Model.interview_id" />
 							<input type="hidden" name="cnic" value="@ci.cnic" />
@@ -89,7 +90,7 @@
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@Model.interview_id" />
             <partial name="_SelectionTable" model="candidateTable" />
-			<button type="submit" class="btn btn-sm btn-primary" style="margin-top: 10px;">Add selected</button>
+			<button type="submit" class="btn btn-sm btn-primary" style="margin-top: 10px;">Add selected candidates</button>
 		</form>
 	}
 </div>

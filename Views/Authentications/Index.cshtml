@@ -7,12 +7,13 @@
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>@(firstRun ? "Create Account" : "Login") - Recruit Pro</title>
+    <title>@(firstRun ? "Create account" : "Sign in") · Recruit Pro</title>
 	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
 	<main class="login-page">
-		<div class="login-card">
+		<partial name="_AccessArt" />
+        <div class="login-card">
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <nav class="page-nav" aria-label="Back navigation">
@@ -21,7 +22,7 @@
                     </a>
                 </nav>
             }
-			<img src="~/assets/Recruit%20Pro.png" alt="Recruit Pro" class="login-logo" />
+			<partial name="_Brand" />
 			<partial name="_Alerts" />
 			@if (firstRun && ViewBag.SetupEnabled != true)
             {
@@ -48,7 +49,8 @@
 			}
 			else
 			{
-				<h1>Recruiter login</h1>
+				<span class="eyebrow">Recruiter workspace</span>
+                <h1>Sign in to Recruit Pro</h1>
 				<form asp-controller="Authentications" asp-action="Login" method="post" class="login-form">
 					@Html.AntiForgeryToken()
 					<input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
@@ -56,11 +58,14 @@
 					<input type="email" id="email" name="email" autocomplete="username" maxlength="254" required autofocus />
 					<label for="password">Password</label>
 					<input type="password" id="password" name="password" required />
-					<button type="submit" class="btn btn-primary">Login</button>
+					<button type="submit" class="btn btn-primary">Sign in <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
 				</form>
 			}
-            <a asp-controller="Panel" asp-action="Login" class="back-link">Interviewer login <span aria-hidden="true">→</span></a>
-            <a asp-controller="Ceo" asp-action="Login" class="back-link">CEO login <span aria-hidden="true">→</span></a>
+            <nav class="role-links" aria-label="Other portals">
+                <p>Sign in to another portal</p>
+                <a asp-controller="Panel" asp-action="Login" class="btn">Interviewer <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+                <a asp-controller="Ceo" asp-action="Login" class="btn">CEO <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+            </nav>
         </div>
     </main>
     <script src="~/js/site.js" asp-append-version="true" defer></script>

@@ -10,7 +10,7 @@
     <a class="back-link" asp-action="Index" asp-route-interviewId="@interviewId"><span aria-hidden="true">←</span> Back to CEO evaluation</a>
 </nav>
 <header class="upperbox">
-    <div><h1>@Model.name</h1><p>@Model.cnic</p></div>
-    <a asp-action="ExportProfile" asp-route-interviewId="@interviewId" asp-route-applicationId="@applicationId" class="btn btn-secondary">Export candidate profile</a>
+    <div><h1>@Model.name</h1><p>@Model.cnic · Interview ID @interviewId · Application ID @applicationId · Read-only profile</p></div>
+    <a asp-action="ExportProfile" asp-route-interviewId="@interviewId" asp-route-applicationId="@applicationId" class="btn btn-secondary">Export profile and history</a>
 </header>
 <partial name="_CandidateProfileDetails" model="Model" />

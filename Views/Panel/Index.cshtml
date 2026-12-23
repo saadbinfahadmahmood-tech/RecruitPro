@@ -10,15 +10,102 @@
         <a class="back-link" asp-action="Login"><span aria-hidden="true">←</span> Back to interviewer login</a>
     }
 </nav>
-<h2>Interview evaluation</h2><p>Welcome, @User.Identity?.Name</p><form asp-action="Logout" method="post">@Html.AntiForgeryToken()<button class="btn">Sign out</button></form><form method="get"><select name="interviewId" aria-label="Assigned interview" data-searchable onchange="this.form.requestSubmit()"><option value="">Choose assigned interview</option>@foreach(var i in interviews){<option value="@i.interview_id" selected="@(id==i.interview_id)">@i.position_title — @i.interview_date</option>}</select></form>
-@if(id.HasValue){<a asp-action="Export" asp-route-interviewId="@id" class="btn btn-secondary">Export my evaluations</a><partial name="_CandidateSearch" model="@("panel-evaluation-rows")" /><p id="saveStatus" class="notice notice-info" role="status">Changes save automatically.</p><div class="table-scroll panel-score-table" tabindex="0" role="region" aria-label="Interview scores"><table><thead><tr><th scope="col">Sr.</th><th>Candidate</th><th>CNIC</th><th>Profile</th><th>Qualification /10</th><th>Experience /10</th><th>Administrative /15</th><th>General knowledge /5</th><th>Appearance /5</th><th>Communication /5</th><th>Total /50</th><th>Remarks</th><th>Comments</th></tr></thead><tbody id="panel-evaluation-rows">
-@{ var serial = 0; }
-@foreach(var e in Model){<tr data-search-candidate="@e.interviewer_name @e.cnic @e.application_id" data-cnic="@(e.ceo_final ? null : e.cnic)"><td>@(++serial)</td><td>@e.interviewer_name @if(e.ceo_final){<br /><small>Final CEO decision recorded</small>}</td><td>@e.cnic</td><td><a class="btn btn-primary" asp-action="Profile" asp-route-interviewId="@id" asp-route-cnic="@e.cnic">View</a></td>@foreach(var m in new[]{("qualification_marks",e.score.qualification_marks,10),("experience_marks",e.score.experience_marks,10),("administrative_marks",e.score.administrative_marks,15),("general_knowledge_marks",e.score.general_knowledge_marks,5),("physical_appearance_marks",e.score.physical_appearance_marks,5),("communication_marks",e.score.communication_marks,5)}){<td><input aria-label="@m.Item1" type="number" name="score.@m.Item1" min="0" max="@m.Item3" value="@m.Item2" disabled="@e.ceo_final" required></td>}<td class="total">@e.score.Total</td><td><select name="remarks" aria-label="Recommendation" disabled="@e.ceo_final"><option value="16" selected="@((int)e.remarks==16)">Recommended</option><option value="17" selected="@((int)e.remarks==17)">Not Recommended</option><option value="18" selected="@((int)e.remarks==18)">Decision Pending</option></select></td><td><textarea name="comments" maxlength="1000" aria-label="Comments" disabled="@e.ceo_final">@e.comments</textarea></td></tr>}
-</tbody></table></div><form id="token">@Html.AntiForgeryToken()</form><button id="final" type="button" data-confirm="Finalize the evaluations for this interview?" data-confirm-action="Finalize evaluations" class="btn btn-primary">Final save</button>}
+<header class="upperbox">
+    <div><h1>Interview evaluation</h1><p>@User.Identity?.Name · Initial panel</p></div>
+    <form asp-action="Logout" method="post">@Html.AntiForgeryToken()<button class="btn" type="submit">Sign out</button></form>
+</header>
+<section class="surface">
+    <form method="get" class="inline-form">
+        <label for="assignment">Assigned interview</label>
+        <select id="assignment" name="interviewId" aria-label="Assigned interview" data-searchable onchange="this.form.requestSubmit()">
+            <option value="">Choose an interview</option>
+            @foreach (var i in interviews)
+            {
+                <option value="@i.interview_id" selected="@(id == i.interview_id)">@i.position_title · @i.interview_date.ToString("d MMM yyyy · h:mm tt") · ID @i.interview_id</option>
+            }
+        </select>
+    </form>
+    @if (interviews.Count == 0) { <p class="empty-state">No interviews assigned.</p> }
+    @if (id.HasValue)
+    {
+        <div class="upperbox">
+            <partial name="_CandidateSearch" model="@("panel-evaluation-rows")" />
+            <a asp-action="Export" asp-route-interviewId="@id" class="btn btn-secondary">Export my evaluations</a>
+        </div>
+        <p>Only your assigned roster is editable here. Recruiters record attendance separately. Changes save as drafts when you leave each field.</p>
+        <p class="result-box" id="sheetCounts" role="status"></p>
+    }
+</section>
+@if (id.HasValue)
+{
+    <div class="panel-score-table" role="region" aria-label="Interview scores">
+        <table>
+            <caption class="sr-only">Scores and recommendations by candidate</caption>
+            <tbody id="panel-evaluation-rows">
+                @foreach (var e in Model)
+                {
+                    var identity = $"{e.interviewer_name} · Application ID {e.application_id}";
+                    var marks = new[] {
+                        ("qualification_marks", "Qualification", e.score.qualification_marks, 10),
+                        ("experience_marks", "Experience", e.score.experience_marks, 10),
+                        ("administrative_marks", "Administrative", e.score.administrative_marks, 15),
+                        ("general_knowledge_marks", "General knowledge", e.score.general_knowledge_marks, 5),
+                        ("physical_appearance_marks", "Physical appearance", e.score.physical_appearance_marks, 5),
+                        ("communication_marks", "Communication", e.score.communication_marks, 5)
+                    };
+                    <tr data-search-candidate="@e.interviewer_name @e.cnic @e.application_id" data-cnic="@(e.ceo_final ? null : e.cnic)" data-identity="@identity">
+                        <th scope="row">
+                            <div class="score-person">
+                                <div><h2>@e.interviewer_name</h2><small>Application ID @e.application_id · @e.cnic</small></div>
+                                <a class="btn btn-sm" asp-action="Profile" asp-route-interviewId="@id" asp-route-cnic="@e.cnic">View profile</a>
+                            </div>
+                            <span class="badge" role="status" data-state>@(e.ceo_final ? "Locked · CEO decision recorded" :
+                                e.evaluation_id == 0 ? "No saved marks" : string.IsNullOrEmpty(e.status) ? "Historical · Unconfirmed" : e.status)</span>
+                            <p class="save-error" role="alert"></p>
+                        </th>
+                        <td>
+                            <div class="marks-grid">
+                                @foreach (var m in marks)
+                                {
+                                    <label class="field">@m.Item2 / @m.Item4
+                                        <input aria-label="@m.Item2 for @identity out of @m.Item4" type="number" name="score.@m.Item1"
+                                               min="0" max="@m.Item4" value="@m.Item3" disabled="@e.ceo_final" required />
+                                    </label>
+                                }
+                            </div>
+                            <div class="score-summary">
+                                <label class="field">Recommendation
+                                    <select name="remarks" aria-label="Recommendation for @identity" disabled="@e.ceo_final">
+                                        <option value="16" selected="@((int)e.remarks == 16)">Recommended</option>
+                                        <option value="17" selected="@((int)e.remarks == 17)">Not recommended</option>
+                                        <option value="18" selected="@((int)e.remarks == 18)">Decision pending</option>
+                                    </select>
+                                </label>
+                                <strong>Score <span class="total">@e.score.Total</span> / 50</strong>
+                            </div>
+                            <label class="field">Comments
+                                <textarea name="comments" maxlength="1000" aria-label="Comments for @identity" disabled="@e.ceo_final">@e.comments</textarea>
+                            </label>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (Model.Count == 0) { <p class="empty-state">No candidates are on this roster.</p> }
+    </div>
+    <form id="token">@Html.AntiForgeryToken()</form>
+    <section class="surface">
+        <h2>Finalize recommendations</h2>
+        <p>Finalization covers the entire interview, including hidden rows. Only saved Recommended and Not recommended entries can be finalized. Pending choices remain open.</p>
+        <p id="saveStatus" class="notice notice-info" role="status"></p>
+        <button id="final" type="button" data-confirm="Review recommendations" data-confirm-action="Finalize recommendations" class="btn btn-primary">Finalize recommendations</button>
+    </section>
+}
 @section Scripts {
 <script>
 const saveStatus = document.querySelector('#saveStatus');
-const scoreRows = [...document.querySelectorAll('tr[data-cnic]')];
+const scoreRows = [...document.querySelectorAll('tr[data-cnic]')]
+    .filter(row => row.dataset.cnic && !row.querySelector('[name=remarks]').disabled);
 const finalButton = document.querySelector('#final');
 let saveQueue = Promise.resolve();
 const pendingRows = new Set();
@@ -44,53 +131,109 @@ async function send(url, data) {
     if (!response.ok) throw new Error('The changes could not be saved. Try again.');
 }
 
-async function save(row) {
-    const data = requestData();
-    data.set('interview_id', '@id');
-    data.set('cnic', row.dataset.cnic);
-    let total = 0;
+const versions = new Map();
+const sheetCounts = document.querySelector('#sheetCounts');
 
-    for (const field of row.querySelectorAll('input, select, textarea')) {
-        if (!field.checkValidity()) throw new Error('Check the score limits and the comment length.');
-        data.set(field.name, field.value);
-        if (field.type === 'number') total += Number(field.value);
-    }
-
-    await send('@Url.Action("Save")', data);
-    row.querySelector('.total').textContent = total;
-    pendingRows.delete(row);
+function summarize() {
+    if (!finalButton) return;
+    const visible = scoreRows.filter(row => !row.hidden);
+    const pending = rows => rows.filter(row => row.querySelector('[name=remarks]').value === '18').length;
+    const failures = scoreRows.filter(row => row.querySelector('.save-error').textContent).length;
+    const ready = scoreRows.length - pending(scoreRows);
+    const info = ready + ' with a recommendation · ' + pending(scoreRows) + ' pending overall · ' +
+        pending(visible) + ' pending in view · ' + failures + ' failed';
+    sheetCounts.textContent = info;
+    finalButton.dataset.confirm = info + '. Finalize for the full interview? Unsaved rows will be retried first. Pending recommendations remain open.';
+    finalButton.dataset.confirmTitle = 'Interview ID @id · Finalize recommendations';
+    finalButton.disabled = finalizing || !ready;
+    if (!scoreRows.length) showSaveStatus('No editable recommendations for this interview.');
+    else if (!ready && !finalizing && !failures) showSaveStatus('No recommendations to finalize. Choose a recommendation and let it save.');
 }
 
-for (const row of scoreRows) {
-    row.addEventListener('change', () => {
+function state(row, message, kind) {
+    const target = row.querySelector('[data-state]');
+    target.className = 'badge ' + kind;
+    target.textContent = message;
+    target.setAttribute('aria-label', row.dataset.identity + ' · ' + message);
+}
+
+async function save(row) {
+    const revision = versions.get(row);
+    state(row, 'Saving…', '');
+    try {
+        const data = requestData();
+        data.set('interview_id', '@id');
+        data.set('cnic', row.dataset.cnic);
+        for (const field of row.querySelectorAll('input, select, textarea')) {
+            if (!field.checkValidity()) throw new Error('Check the score limits and comment length.');
+            data.set(field.name, field.value);
+        }
+        await send('@Url.Action("Save")', data);
+        if (revision !== versions.get(row)) return;
+        pendingRows.delete(row);
+        row.querySelector('.save-error').textContent = '';
+        state(row, 'Saved · Draft', 'badge-success');
+    } catch (error) {
         pendingRows.add(row);
-        showSaveStatus('Saving…');
-        saveQueue = saveQueue.then(() => save(row))
-            .then(() => showSaveStatus('Saved', 'success'))
-            .catch(error => {
-                pendingRows.add(row);
-                showSaveStatus(error.message, 'error');
-            });
+        const locked = error.message.includes('locked');
+        row.querySelector('.save-error').textContent = (locked ? 'Locked. ' : 'Failed. ') + error.message;
+        state(row, locked ? 'Locked' : 'Failed', 'badge-danger');
+        throw error;
+    } finally { summarize(); }
+}
+
+let finalizing = false;
+for (const row of scoreRows) {
+    function changed() {
+        versions.set(row, (versions.get(row) || 0) + 1);
+        pendingRows.add(row);
+        state(row, 'Changed', 'badge-warning');
+        const marks = [...row.querySelectorAll('input[type=number]')];
+        row.querySelector('.total').textContent = marks.every(mark => mark.validity.valid)
+            ? marks.reduce((total, field) => total + Number(field.value), 0) : '—';
+        showSaveStatus('Review the save status next to each candidate.');
+        summarize();
+    }
+    row.addEventListener('input', changed);
+    row.addEventListener('change', () => {
+        changed();
+        saveQueue = saveQueue.then(() => save(row)).catch(() => {
+            showSaveStatus('A draft could not be saved. Check the marked candidate before finalizing.', 'error');
+        });
+    });
+}
+if (finalButton) {
+    showSaveStatus('Check your recommendations before submitting the sheet.');
+    summarize();
+    document.querySelector('[data-candidate-search]').addEventListener('resultschange', summarize);
+    window.addEventListener('beforeunload', event => {
+        if (pendingRows.size || finalizing) { event.preventDefault(); event.returnValue = true; }
     });
 }
 
 finalButton?.addEventListener('click', async () => {
+    if (finalizing || finalButton.disabled) return;
     const scores = document.querySelector('.panel-score-table');
+    finalizing = true;
     finalButton.disabled = true;
     scores.inert = true;
-    showSaveStatus('Finalizing evaluations…');
+    showSaveStatus('Saving outstanding drafts and requesting finalization…');
     try {
         await saveQueue;
         for (const row of pendingRows) await save(row);
         const data = requestData();
         data.set('interviewId', '@id');
         await send('@Url.Action("FinalizeSheet")', data);
-        showSaveStatus('Final save completed', 'success');
+        for (const row of scoreRows) {
+            if (row.querySelector('[name=remarks]').value !== '18') state(row, 'Finalization requested', '');
+        }
+        showSaveStatus('Finalization request completed. Pending recommendations stay open. Reload to verify saved states.', 'success');
     } catch (error) {
-        showSaveStatus(error.message, 'error');
+        showSaveStatus('Finalization could not be confirmed. ' + error.message, 'error');
     } finally {
         scores.inert = false;
-        finalButton.disabled = false;
+        finalizing = false;
+        summarize();
     }
 });
 </script>

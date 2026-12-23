@@ -36,7 +36,7 @@
                 <option value="">Choose an interview</option>
                 @foreach (var interview in Model.Interviews)
                 {
-                    <option value="@interview.Id" selected="@(interview.Id == Model.SelectedInterview)">#@interview.Id · @interview.Position · @interview.PanelDate.ToString("dd-MMM-yyyy HH:mm")</option>
+                    <option value="@interview.Id" selected="@(interview.Id == Model.SelectedInterview)">@interview.Position · @interview.PanelDate.ToString("d MMM yyyy · h:mm tt") · ID @interview.Id</option>
                 }
             </select>
             <button class="btn btn-primary" type="submit">View candidates</button>
@@ -46,16 +46,16 @@
 @if (Model.SelectedInterview is int interviewId)
 {
     <section class="lowerbox details">
-        <h2>Unanimously recommended candidates</h2>
+        <h2>CEO review · Interview ID @interviewId</h2>
         @{ var selected = Model.Interviews.Single(item => item.Id == interviewId); }
-        <p>CEO interview date: @(selected.CeoDate?.ToString("dd-MMM-yyyy HH:mm") ?? "To be scheduled")</p>
+        <p>CEO interview · @(selected.CeoDate?.ToString("d MMM yyyy · h:mm tt") ?? "To be scheduled")</p>
         @if (Model.Candidates.Count == 0)
         {
-            <p>No candidates have a finalized recommendation from every initial panel member.</p>
+            <p>No candidates have been recommended by every panel member yet.</p>
         }
         else
         {
-            <p>Marks are averages of the finalized scores from the initial panel.</p>
+            <p>Every panel member recommended these candidates. The scores are panel averages. The candidate profile shows the separate HR decision.</p>
             <partial name="_CandidateSearch" model="@("ceo-candidates")" />
             <div class="ceo-candidates" id="ceo-candidates">
                 @foreach (var candidate in Model.Candidates)
@@ -66,7 +66,7 @@
                         ("Experience / 10", candidate.Experience),
                         ("Administrative / 15", candidate.Administrative),
                         ("General knowledge / 5", candidate.Knowledge),
-                        ("Appearance / 5", candidate.Appearance),
+                        ("Physical appearance / 5", candidate.Appearance),
                         ("Communication / 5", candidate.Communication),
                         ("Total / 50", candidate.Total)
                     };
@@ -74,7 +74,8 @@
                         <header class="ceo-candidate-header">
                             <div>
                                 <h3>@candidate.Name</h3>
-                                <p>@candidate.PanelCount panel members recommended this candidate</p>
+                            <span class="meta">Application ID @candidate.ApplicationId · @candidate.Cnic</span>
+                                <p>@(candidate.PanelCount == 1 ? "Recommended by the panel member" : $"Recommended by all {candidate.PanelCount} panel members")</p>
                             </div>
                             <a class="btn btn-secondary" asp-action="Profile" asp-route-interviewId="@interviewId" asp-route-applicationId="@candidate.ApplicationId">View full profile</a>
                         </header>
@@ -86,10 +87,11 @@
                         </dl>
                         @if (candidate.Decision != null)
                         {
+                            <strong>@(candidate.DecidedAtUtc.HasValue ? "CEO decision" : "Historical decision · read only") </strong>
                             <span class="badge @(candidate.Decision == "Hired" ? "badge-success" : "badge-danger")">@candidate.Decision</span>
                             @if (candidate.DecidedAtUtc is DateTime time)
                             {
-                                <div><small>@time.ToString("dd-MMM-yyyy HH:mm") UTC</small></div>
+                                <div><small>@time.ToString("d MMM yyyy · h:mm tt") UTC</small></div>
                             }
                             @if (candidate.DecidedAtUtc.HasValue)
                             {
@@ -102,17 +104,18 @@
                                 </form>
 
                                 <form asp-action="ChangeDecision" method="post" class="ceo-decision-form"
-                                      data-confirm="Change this candidate's saved hiring decision?">
+                                      data-confirm-title="Reverse CEO decision" data-person="@candidate.Name" data-confirm="Change this candidate's saved hiring decision?">
                                     <input type="hidden" name="interviewId" value="@interviewId" />
                                     <input type="hidden" name="applicationId" value="@candidate.ApplicationId" />
                                     <input type="hidden" name="expectedDecision" value="@candidate.Decision" />
 
-                                    <label for="change-reason-@candidate.ApplicationId">Reason for changing the decision</label>
+                                    <label for="change-reason-@candidate.ApplicationId">Reason for reversal (required)</label>
+                                    <small>The reason is recorded in the audit log. Use up to 160 characters.</small>
                                     <textarea id="change-reason-@candidate.ApplicationId" name="reason"
                                               maxlength="160" rows="2" required></textarea>
 
                                     <button type="submit" class="btn btn-secondary">
-                                        @(candidate.Decision == "Hired" ? "Change to Not Hired" : "Change to Hired")
+                                        @(candidate.Decision == "Hired" ? "Change to Rejected" : "Change to Hired")
                                     </button>
                                 </form>
 
@@ -120,14 +123,14 @@
                         }
                         else
                         {
-                            <form asp-action="Decision" method="post" class="ceo-decision-form" data-confirm="Record this final hiring decision?">
+                            <form asp-action="Decision" method="post" class="ceo-decision-form" data-confirm-title="Record CEO decision" data-person="@candidate.Name" data-confirm="Record this hiring decision?">
                                 <input type="hidden" name="interviewId" value="@interviewId" />
                                 <input type="hidden" name="applicationId" value="@candidate.ApplicationId" />
-                                <label for="decision-@candidate.ApplicationId">Decision</label>
+                                <label for="decision-@candidate.ApplicationId">CEO hiring decision</label>
                                 <select id="decision-@candidate.ApplicationId" name="decision" required>
-                                    <option value="">Choose decision</option>
+                                    <option value="">Choose a decision</option>
                                     <option value="Hired">Hire</option>
-                                    <option value="Rejected">Do not hire</option>
+                                    <option value="Rejected">Reject</option>
                                 </select>
                                 <label for="comments-@candidate.ApplicationId">CEO evaluation notes</label>
                                 <textarea id="comments-@candidate.ApplicationId" name="comments" maxlength="1000" rows="2"></textarea>

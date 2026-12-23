@@ -2,23 +2,19 @@
 @{
     ViewData["BackController"] = "Candidate";
     ViewData["BackAction"] = "Import";
+    ViewData["BackRoute"] = new Dictionary<string, string> { ["advertisementId"] = Model.AdvertisementId.ToString() };
     ViewData["BackLabel"] = "Back to candidate import";
-    ViewData["Title"] = "Import Result";
+    ViewData["Title"] = "Import results";
 }
-<style>
-    .imp-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
-    .imp-stat { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 18px; min-width: 150px; }
-    .imp-stat b { display: block; font-size: 1.5rem; font-family: 'Syne', sans-serif; }
-    .imp-stat span { color: var(--text-secondary); font-size: .85rem; }
-    .imp-section { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 16px; overflow-x: auto; }
-    .imp-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    .imp-table th, .imp-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    .msg-err { color: var(--danger); } .msg-warn { color: #b36b00; }
-</style>
 
-<div style="padding-top:16px;">
-    <h2>Import finished</h2>
-    <p>Advertisement <b>#@Model.AdvertisementId - @Model.AdvertisementTitle</b></p>
+
+<div class="imp-wrap">
+    <h1>Import results</h1>
+    @if (Model.Count(ImportOutcome.Error) > 0)
+    {
+        <p class="notice notice-warning">Some rows could not be imported. Review the issues below before uploading corrections. Successful rows have already been saved.</p>
+    }
+    <p><strong>@Model.AdvertisementTitle</strong> · Advertisement ID @Model.AdvertisementId</p>
 
     <div class="imp-stats">
         <div class="imp-stat"><b>@Model.Count(ImportOutcome.NewCandidate)</b><span>New candidates imported</span></div>
@@ -28,7 +24,7 @@
         <div class="imp-stat"><b>@Model.Count(ImportOutcome.Error)</b><span>Failed / skipped</span></div>
     </div>
 
-    <div style="display:flex; gap:12px; margin-bottom:16px;">
+    <div class="toolbar">
         <a asp-controller="Candidate" asp-action="Index" class="btn btn-primary">View candidates</a>
         <a asp-controller="Candidate" asp-action="Import" asp-route-advertisementId="@Model.AdvertisementId" class="btn btn-secondary">Import another file</a>
     </div>
@@ -43,10 +39,11 @@
     @if (anyProblem)
     {
         <div class="imp-section">
-            <h3>Rows needing attention</h3>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+            <h2>Rows needing attention</h2>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Rows needing attention">
 <table class="imp-table">
-                <thead><tr><th>Row</th><th>CNIC</th><th>Name</th><th>Notes</th></tr></thead>
+                <caption class="sr-only">Rows needing attention</caption>
+                <thead><tr><th scope="col">Row</th><th scope="col">CNIC</th><th scope="col">Name</th><th scope="col">Notes</th></tr></thead>
                 <tbody>
                 @foreach (ImportRowResult row in Model.Rows)
                 {

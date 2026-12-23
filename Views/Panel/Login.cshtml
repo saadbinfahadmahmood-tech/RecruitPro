@@ -3,14 +3,15 @@
     ViewData["Title"] = "Interviewer login";
     ViewData["LoginPage"] = true;
 }
-<section class="login-card" aria-labelledby="login-title">
+<partial name="_AccessArt" />
+        <section class="login-card" aria-labelledby="login-title">
     <nav class="page-nav" aria-label="Back navigation">
         <a class="back-link" asp-controller="Authentications" asp-action="Index">
-            <span aria-hidden="true">←</span> Back to recruiter login
+            <span aria-hidden="true">←</span> Recruiter sign-in
         </a>
     </nav>
-    <img class="login-logo" src="~/assets/Recruit%20Pro.png" alt="Recruit Pro" />
-    <h1 id="login-title">Interviewer login</h1>
+    <partial name="_Brand" />
+    <h1 id="login-title">Interviewer sign-in</h1>
     <p>Sign in to view your assigned interviews and submit evaluations.</p>
     <partial name="_Alerts" />
     <form asp-action="Login" method="post" class="login-form">

@@ -1,24 +1,28 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @model ExperienceCalculatorViewModel
 @{
-	ViewData["Title"] = "Experience Calculator";
+    static string Duration(int years, int months, int days) =>
+        $"{years} {(years == 1 ? "year" : "years")}, {months} {(months == 1 ? "month" : "months")}, {days} {(days == 1 ? "day" : "days")}";
+	ViewData["Title"] = "Experience calculator";
 	DateTime asOf = ViewBag.AsOf;
 }
 <div class="card upperbox">
 	<div class="left">
-		<h2>Experience Calculator</h2>
-		<p>Total experience of a candidate (overlapping jobs are counted once)</p>
+		<h1>Experience calculator</h1>
+		<p>Overlapping work periods count once.</p>
 	</div>
 	<div class="right">
 		<form asp-controller="Experience" asp-action="Index" method="get" class="inline-form">
-			<select name="cnic" style="width: 280px;" data-searchable aria-label="Candidate">
-				<option value="">- select candidate -</option>
+			<label for="history-person">Candidate</label>
+            <select id="history-person" name="cnic" style="width: 280px;" data-searchable aria-label="Candidate">
+				<option value="">Choose a candidate</option>
 				@foreach (Candidate c in Model.Candidates)
 				{
 					<option value="@c.cnic" selected="@(ViewBag.Cnic == c.cnic)">@c.name (@c.cnic)</option>
 				}
 			</select>
-			<input type="text" name="keyword" placeholder="Only jobs containing (optional)" value="@ViewBag.Keyword" style="width: 220px;" />
+			<label for="history-text">Job or organization</label>
+            <input id="history-text" type="text" name="keyword" placeholder="Search job titles or organizations" value="@ViewBag.Keyword" style="width: 220px;" />
 			<label>As of <input type="date" name="asOf" value="@asOf.ToString("yyyy-MM-dd")" style="width: 160px;" /></label>
 			<button type="submit" class="btn btn-primary">Calculate</button>
 		</form>
@@ -26,22 +30,29 @@
 </div>
 
 <div class="lowerbox details">
+    <p class="notice"><span><strong>As of</strong> fills in missing end dates only. Jobs with recorded end dates can count beyond this date. Review the periods before using a total for screening.</span></p>
 	@if (Model.Result != null)
 	{
-		<h3 style="width:100%;">@Model.Result.candidate_name <small>(@Model.Result.cnic)</small></h3>
+		<h2>@Model.Result.candidate_name <small>(@Model.Result.cnic)</small></h2>
         <a asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@Model.Result.cnic" class="btn btn-secondary">Export candidate profile</a>
-		<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+		<div class="table-scroll" tabindex="0" role="region" aria-label="Candidate work periods">
 <table>
-			<thead><tr><th>Designation</th><th>Organization</th><th>From</th><th>To</th><th>Duration</th></tr></thead>
+                <caption class="sr-only">Candidate work periods</caption>
+			<thead><tr><th scope="col">Designation</th><th scope="col">Organization</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Duration</th></tr></thead>
 			<tbody>
 				@foreach (ExperiencePeriod p in Model.Result.periods)
 				{
 					<tr>
 						<td>@p.designation</td>
 						<td>@p.organization</td>
-						<td>@p.start_date.ToString("dd-MMM-yyyy")</td>
-						<td>@(p.is_current ? "Present" : p.end_date.ToString("dd-MMM-yyyy"))</td>
-						<td>@p.years y @p.months m @p.days d</td>
+						<td>@p.start_date.ToString("d MMM yyyy")</td>
+						<td>@(p.is_current ? "Present" : p.end_date.ToString("d MMM yyyy"))</td>
+						<td>@Duration(p.years, p.months, p.days)
+                            @if (p.days < 0 || p.months < 0 || p.years < 0 || p.end_date > asOf)
+                            {
+                                <span class="badge badge-warning">Review dates</span>
+                            }
+                        </td>
 					</tr>
 				}
 				@if (Model.Result.periods.Count == 0)
@@ -51,25 +62,34 @@
 			</tbody>
 		</table>
 </div>
-		<div class="result-box">
+		@if (Model.Result.total_days < 0 || Model.Result.total_months < 0 || Model.Result.total_years < 0 ||
+            Model.Result.periods.Any(period => period.days < 0 || period.end_date > asOf))
+        {
+            <p class="notice notice-warning">Review required. A duration is negative or a recorded period extends beyond the chosen date. The original calculation is shown below.</p>
+        }
+        <div class="result-box">
 			Total experience@(string.IsNullOrEmpty(Model.Result.keyword) ? "" : " in \"" + Model.Result.keyword + "\""):
-			<strong>@Model.Result.total_years years, @Model.Result.total_months months, @Model.Result.total_days days</strong>
+			<strong>@Duration(Model.Result.total_years, Model.Result.total_months, Model.Result.total_days)</strong>
 		</div>
 	}
 
-	<h3 style="width:100%; margin-top: 20px;">Quick calculation between two dates</h3>
+	<h2>Calculate a date range</h2>
 	<form asp-controller="Experience" asp-action="Index" method="get" class="inline-form">
 		<input type="hidden" name="asOf" value="@asOf.ToString("yyyy-MM-dd")" />
 		<label>From <input type="date" name="manualStart" required style="width: 160px;" /></label>
 		<label>To <input type="date" name="manualEnd" style="width: 160px;" /></label>
-		<small>(leave "To" empty to use the "as of" date)</small>
-		<button type="submit" class="btn btn-secondary">Calculate</button>
+		<small>Leave the end date blank to use the selected “As of” date.</small>
+		<button type="submit" class="btn btn-secondary">Calculate interval</button>
 	</form>
 	@if (Model.Manual != null)
 	{
 		<div class="result-box">
-			@Model.Manual.start_date.ToString("dd-MMM-yyyy") to @Model.Manual.end_date.ToString("dd-MMM-yyyy"):
-			<strong>@Model.Manual.years years, @Model.Manual.months months, @Model.Manual.days days</strong>
+			@if (Model.Manual.days < 0 || Model.Manual.months < 0 || Model.Manual.years < 0)
+            {
+                <p class="notice notice-warning">Review required. The calculator returned a negative component for this date range.</p>
+            }
+            @Model.Manual.start_date.ToString("d MMM yyyy") to @Model.Manual.end_date.ToString("d MMM yyyy"):
+			<strong>@Duration(Model.Manual.years, Model.Manual.months, Model.Manual.days)</strong>
 		</div>
 	}
 </div>

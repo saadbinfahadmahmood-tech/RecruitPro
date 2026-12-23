@@ -1,4 +1,4 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @using Recruit_Pro.Data_Access_Layer
 @model Interview
 @{
@@ -35,25 +35,29 @@
                 i.designation, i.department, i.organization)).ToList() : []);
 
     var candidateTable = new SelectionTable(
-        "candidate-selection", "Select candidates", "Choose eligible candidates to invite. You can add more after scheduling.",
-        "application_ids", "Search candidates", "No eligible candidates. Review this advertisement in Intelligent Screening.",
+        "candidate-selection", "Select candidates", "Eligible candidates start selected. Search changes the visible rows only.",
+        "application_ids", "Search candidates", "No eligible candidates. Review this advertisement in candidate screening.",
         ["Candidate", "CNIC", "Application ID"],
         eligible.Select(a => new SelectionRow(a.application_id, a.candidate_name,
             selectedCandidates?.Contains(a.application_id) ?? true, a.cnic, a.application_id.ToString())).ToList());
 }
-<div class=" upperbox">
+<div class="upperbox">
 	<div class="left">
 		@if (isEdit)
 		{
-			<h2>Edit Interview #@Model!.interview_id</h2>
+			<h1>Edit interview</h1>
 		}
 		else
 		{
-			<h2>Schedule Interview</h2>
+			<h1>Schedule interview</h1>
 		}
-	</div>
+        @if (hasAdvertisement)
+        {
+            <p>Advertisement ID @Model!.advertisement_id · Initial panel and CEO review</p>
+        }
+    </div>
 </div>
-<div class=" lowerbox">
+<div class="lowerbox">
 	@if (!hasAdvertisement)
 	{
 		<form asp-controller="Interview" asp-action="Create" method="get" class="form">
@@ -63,7 +67,7 @@
                     <option value="">Choose an advertisement</option>
 					@foreach (Advertisement ad in AdvertisementDAL.GetAdvertisementsForDropdown())
 					{
-						<option value="@ad.advertisement_id">#@ad.advertisement_id - @ad.Position.title (@ad.posted_date.ToString("dd-MMM-yyyy"))</option>
+						<option value="@ad.advertisement_id">@ad.Position.title · Posted @ad.posted_date.ToString("d MMM yyyy") · ID @ad.advertisement_id</option>
 					}
 				</select>
 			</div>
@@ -86,7 +90,7 @@
 				<input type="hidden" name="advertisement_id" value="@Model!.advertisement_id" />
 			}
 			<div class="form-element">
-				<label for="interview_date">Date and time</label>
+				<label for="interview_date">Initial interview date and time</label>
 				<input type="datetime-local" id="interview_date" name="interview_date" value="@(Model!.interview_date == DateTime.MinValue ? "" : Model.interview_date.ToString("yyyy-MM-ddTHH:mm"))" required />
 			</div>
             @if (!isEdit)
@@ -94,7 +98,7 @@
                 <partial name="_SelectionTable" model="candidateTable" />
             }
             <div class="form-element">
-                <label for="ceo_id">CEO for final evaluation</label>
+                <label for="ceo_id">CEO for final evaluation</label><small>Choose a different person from the initial panel.</small>
                 <select id="ceo_id" name="ceo_id" data-searchable required>
                     <option value="">Choose a CEO</option>
                     @foreach (var ceo in ceos)

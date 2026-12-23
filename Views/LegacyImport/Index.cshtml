@@ -6,19 +6,20 @@
 <header class="upperbox">
     <div>
         <h1>Legacy data import</h1>
-        <p>Upload a workbook to check its rows and references before saving.</p>
+        <p>Check historical records before importing them together.</p>
     </div>
     <a asp-action="Template" class="btn btn-primary">Download complete template</a>
 </header>
 
 <section class="lowerbox" aria-labelledby="upload-heading">
-    <h2 id="upload-heading">Upload a workbook</h2>
+    <h2 id="upload-heading">Review a workbook</h2>
     <form asp-action="Preview" method="post" enctype="multipart/form-data" class="inline-form">
         <label for="workbookFile">Excel workbook</label>
         <input type="file" id="workbookFile" name="workbookFile" accept=".xlsx" required />
         <button type="submit" class="btn btn-primary">Preview import</button>
     </form>
-    <p>Use the complete template to link related rows in one file, or upload individual worksheets in the order below. Each workbook supports up to 5,000 rows.</p>
+    <p>Use the complete template to link related rows in one file, or upload individual worksheets in the order below. Each workbook supports up to 5,000 rows and 10 MiB. A successful preview expires after 30 minutes.</p>
+    <p class="notice notice-warning"><span><strong>Evaluation status</strong> · A blank status in the Evaluations sheet imports as Final. Enter Draft for work still under review. Existing unconfirmed records are unchanged.</span></p>
 </section>
 
 @if (Model.Lines.Count > 0)
@@ -44,7 +45,8 @@
         {
             <div class="table-scroll" tabindex="0" role="region" aria-label="Import issues and existing rows">
                 <table>
-                    <thead><tr><th>Worksheet</th><th>Row</th><th>Result</th><th>Details</th></tr></thead>
+                <caption class="sr-only">Import issues and existing rows</caption>
+                    <thead><tr><th scope="col">Worksheet</th><th scope="col">Row</th><th scope="col">Result</th><th scope="col">Details</th></tr></thead>
                     <tbody>
                     @foreach (var line in Model.Lines.Where(line => line.Outcome != "New"))
                     {
@@ -57,9 +59,9 @@
 
         @if (Model.Token != null)
         {
-            <form asp-action="Commit" method="post" data-confirm="Add the validated rows to the database?">
+            <form asp-action="Commit" method="post" data-confirm="Commit @Model.NewRows validated rows together? Existing records will be skipped.">
                 <input type="hidden" name="token" value="@Model.Token" />
-                <button type="submit" class="btn btn-primary">Commit import</button>
+                <button type="submit" class="btn btn-primary">Confirm import</button>
             </form>
         }
     </section>
@@ -69,7 +71,8 @@
     <h2 id="template-heading">Individual templates</h2>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Download individual templates">
         <table>
-            <thead><tr><th>Worksheet</th><th>Records</th><th>Template</th></tr></thead>
+                <caption class="sr-only">Download individual templates</caption>
+            <thead><tr><th scope="col">Worksheet</th><th scope="col">Records</th><th scope="col">Template</th></tr></thead>
             <tbody>
             @foreach (var sheet in LegacyWorkbook.Sheets)
             {

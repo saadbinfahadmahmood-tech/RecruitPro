@@ -8,6 +8,13 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    @if (ViewData["LoginPage"] is not true)
+    {
+        <header class="topbar portal-header">
+            <partial name="_Brand" />
+            <span class="portal-name">@(ViewContext.RouteData.Values["controller"]?.ToString() switch { "Ceo" => "CEO portal", "Panel" => "Interviewer portal", _ => "Request status" })</span>
+        </header>
+    }
     <main class="@(ViewData["LoginPage"] is true ? "login-page" : "panel-page")">
         @RenderBody()
     </main>

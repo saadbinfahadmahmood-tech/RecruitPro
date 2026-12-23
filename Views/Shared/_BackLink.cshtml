@@ -3,7 +3,15 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var targetController = controller;
     var targetAction = "Index";
-    var label = $"Back to {controller.ToLowerInvariant()} list";
+    var label = controller switch
+    {
+        "Position" => "Back to positions",
+        "Advertisement" => "Back to advertisements",
+        "Interview" => "Back to interviews",
+        "Interviewer" => "Back to interviewers",
+        "Candidate" => "Back to candidates",
+        _ => "Back"
+    };
     var routeValues = new Dictionary<string, string>();
 
     if (ViewData["BackLabel"] is string backLabel)
@@ -18,21 +26,24 @@
     }
     else if (controller == "Dashboard")
     {
-        targetController = "Authentications";
-        label = "Back to recruiter login";
+        return;
+    }
+    else if (action == "Index" && (controller == "Evaluation" || controller == "Attendance") &&
+        int.TryParse(Context.Request.Query["interviewId"], out var parent))
+    {
+        targetController = "Interview";
+        targetAction = "Details";
+        routeValues["id"] = parent.ToString();
+        label = "Back to interview";
     }
     else if (action == "Index")
     {
         targetController = "Dashboard";
         label = "Back to dashboard";
     }
-    else if (controller == "Candidate")
-    {
-        label = "Back to candidates";
-    }
 }
 <nav class="page-nav" aria-label="Back navigation">
     <a class="back-link" asp-controller="@targetController" asp-action="@targetAction" asp-all-route-data="@routeValues">
-        <span aria-hidden="true">←</span> @label
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg> @label
     </a>
 </nav>

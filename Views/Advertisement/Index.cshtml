@@ -1,38 +1,35 @@
-﻿@using Recruit_Pro.Models;
+@using Recruit_Pro.Models;
 @model List<Advertisement>
 
-<div class="card upperbox">
-    <div class="left">
-        <h2>Advertisements</h2>
-        <p>Manage Advertisements </p>
-    </div>
-    <div class="right">
-        <div>
-            <a asp-controller="Advertisement" asp-action="Create" class="btn btn-primary" style="margin-right: 15px;">Add Advertisement</a>
-            <a asp-controller="Advertisement" asp-action="Export" asp-route-search="@ViewBag.Search" class="btn btn-secondary">Export</a>
-                    <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Import legacy data</a>
-        </div>
-        <div class="table-search">
-            <form asp-controller="Advertisement" asp-action="Index" method="get">
-                <input type="search" placeholder="Search..." name="search" value="@ViewBag.Search" class="search-input" aria-label="Search advertisement records" />
-                <button type="submit" class="btn btn-secondary">Search</button>
-            </form>
+<header class="upperbox">
+    <div><h1>Advertisements</h1><p>Posting dates and hiring criteria</p></div>
+    <a asp-controller="Advertisement" asp-action="Create" class="btn btn-primary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add advertisement</a>
+</header>
+<section class="surface directory">
+    <div class="directory-bar">
+        <div class="table-search"><form asp-controller="Advertisement" asp-action="Index" method="get">
+                <label class="sr-only" for="list-search">Search advertisements</label>
+                <input id="list-search" type="search" placeholder="Position, ID, IPL, remarks or criteria" name="search" value="@ViewBag.Search" class="search-input" aria-label="Search advertisement records" />
+                <button type="submit" class="btn btn-secondary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6"/></svg>Search</button>
+            </form></div>
+        <div class="toolbar">
+            <a asp-controller="Advertisement" asp-action="Export" asp-route-search="@ViewBag.Search" class="btn btn-secondary"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 15v5h16v-5 M12 15V3 M6 9l6 6 6-6"/></svg>Export results</a>
+            <a asp-controller="LegacyImport" asp-action="Index" class="btn btn-secondary">Legacy import</a>
         </div>
     </div>
-
-</div>
-<div class="card lowerbox">
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+    <p class="meta"><strong>@(Model?.Count ?? 0)</strong> @(Model?.Count == 1 ? "advertisement" : "advertisements") @(string.IsNullOrWhiteSpace(ViewBag.Search as string) ? "" : $"matching “{ViewBag.Search}”")</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Advertisements directory">
 <table>
+                <caption class="sr-only">Advertisements directory</caption>
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Position Name</th>
-                <th>Hiring Criteria</th>
-                <th>Posted Date</th>
-                <th>Expiry Date</th>
-                <th>Remarks</th>
-                <th>Actions</th>
+                <th scope="col">ID</th>
+                <th scope="col">Position</th>
+                <th scope="col">Hiring criteria</th>
+                <th scope="col">Posting date</th>
+                <th scope="col">Expiry date</th>
+                <th scope="col">Remarks</th>
+                <th scope="col">Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -42,18 +39,18 @@
                 {
                     <tr>
                         <td>@a.advertisement_id</td>
-                        <td>@a.Position.title</td>
-                        <td>@a.hiring_criteria</td>
-                        <td>@a.posted_date.ToString("dd-MMM-yyyy")</td>
-                        <td>@a.expiry_date.ToString("dd-MMM-yyyy")</td>
-                        <td>@a.remarks</td>
+                        <th scope="row"><a asp-action="Details" asp-route-id="@a.advertisement_id">@a.Position.title</a></th>
+                        <td class="prose-cell">@if (a.hiring_criteria?.Length > 90) { <details><summary>@(a.hiring_criteria.Substring(0, 80))…</summary><p>@a.hiring_criteria</p></details> } else { @a.hiring_criteria }</td>
+                        <td>@a.posted_date.ToString("d MMM yyyy")</td>
+                        <td>@a.expiry_date.ToString("d MMM yyyy")</td>
+                        <td class="prose-cell">@if (a.remarks?.Length > 90) { <details><summary>@(a.remarks.Substring(0, 80))…</summary><p>@a.remarks</p></details> } else { @a.remarks }</td>
                         <td>
                             <div class="row-actions">
                                 <a asp-controller="Advertisement" asp-action="Details" asp-route-id="@a.advertisement_id" class="btn btn-sm btn-secondary">View</a>
                                 <a asp-controller="Advertisement" asp-action="Edit" asp-route-id="@a.advertisement_id" class="btn btn-sm btn-secondary">Edit</a>
-                                <a asp-controller="Candidate" asp-action="Import" asp-route-advertisementId="@a.advertisement_id" class="btn btn-sm btn-primary">Import</a>
+                                <a asp-controller="Candidate" asp-action="Import" asp-route-advertisementId="@a.advertisement_id" class="btn btn-sm btn-secondary">Import</a>
 
-                                <form asp-controller="Advertisement" asp-action="Delete" method="post" data-confirm="Delete this advertisement?">
+                                <form asp-controller="Advertisement" asp-action="Delete" method="post" data-confirm="Delete advertisement @a.Position.title (ID @a.advertisement_id)? This cannot be undone.">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@a.advertisement_id" />
                                     <button type="submit" class="btn btn-sm btn-danger">Delete</button>
@@ -66,10 +63,10 @@
             else
             {
                 <tr>
-                    <td colspan="7" style="text-align: center;">No advertisements found.</td>
+                    <td colspan="7" class="center">No advertisements found.</td>
                 </tr>
             }
         </tbody>
     </table>
 </div>
-</div>
+</section>

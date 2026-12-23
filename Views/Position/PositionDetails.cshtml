@@ -1,11 +1,18 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @model Position
 @{
-	ViewData["Title"] = "Position Details";
+	ViewData["Title"] = "Position details";
+    static string Range(decimal? start, decimal? end) => (start, end) switch
+    {
+        (null, null) => "Not specified",
+        (null, _) => $"Up to {end:N0}",
+        (_, null) => $"From {start:N0}",
+        _ => $"{start:N0} to {end:N0}"
+    };
 }
 <div class="upperbox">
 	<div class="left">
-		<h2>@Model.title</h2>
+		<h1>@Model.title</h1>
 		<p>@Model.department</p>
 	</div>
 	<div class="right">
@@ -17,32 +24,32 @@
 </div>
 <div class="lowerbox details">
 	<div class="details-grid">
-		<div><span>Status</span>@Model.status</div>
-		<div><span>Gender</span>@(Model.gender.HasValue ? Model.gender.Value.ToString() : "-")</div>
-		<div><span>Domicile</span>@(string.IsNullOrEmpty(Model.domicile) ? "-" : Model.domicile)</div>
-		<div><span>Scale</span>@(string.IsNullOrEmpty(Model.scale) ? "-" : Model.scale)</div>
-		<div><span>Salary</span>@(Model.starting_salary.HasValue ? Model.starting_salary.Value.ToString("N0") : "-") to @(Model.maximum_salary.HasValue ? Model.maximum_salary.Value.ToString("N0") : "-")</div>
-		<div><span>Age</span>@(Model.minimum_age.HasValue ? Model.minimum_age.Value.ToString() : "-") to @(Model.maximum_age.HasValue ? Model.maximum_age.Value.ToString() : "-")</div>
-		<div class="wide"><span>Description</span>@Model.description</div>
-		<div class="wide"><span>Responsibilities</span>@Model.responsibilities</div>
-		<div class="wide"><span>Remarks</span>@Model.remarks</div>
-		<div class="wide"><span>Locations</span>@(Model._locations.Count > 0 ? string.Join(", ", Model._locations) : "-")@(Model._provinces.Count > 0 ? " (" + string.Join(", ", Model._provinces) + ")" : "")</div>
+		<div><span>Status</span>@(Model.status.ToString() == "OnHold" ? "On hold" : Model.status.ToString())</div>
+		<div><span>Gender</span>@(Model.gender.HasValue ? Model.gender.Value.ToString() : "Not specified")</div>
+		<div><span>Domicile</span>@(string.IsNullOrEmpty(Model.domicile) ? "Not specified" : Model.domicile)</div>
+		<div><span>Scale</span>@(string.IsNullOrEmpty(Model.scale) ? "Not specified" : Model.scale)</div>
+        <div><span>Salary</span>@Range(Model.starting_salary, Model.maximum_salary)</div>
+        <div><span>Age</span>@Range(Model.minimum_age, Model.maximum_age)</div>
+		<div class="wide"><span>Description</span>@(string.IsNullOrWhiteSpace(Model.description) ? "Not specified" : Model.description)</div>
+		<div class="wide"><span>Responsibilities</span>@(string.IsNullOrWhiteSpace(Model.responsibilities) ? "Not specified" : Model.responsibilities)</div>
+		<div class="wide"><span>Remarks</span>@(string.IsNullOrWhiteSpace(Model.remarks) ? "Not specified" : Model.remarks)</div>
+		<div class="wide"><span>Locations</span>@(Model._locations.Count > 0 ? string.Join(", ", Model._locations) : "Not specified")@(Model._provinces.Count > 0 ? " (" + string.Join(", ", Model._provinces) + ")" : "")</div>
 		<div class="wide">
-			<span>Required Qualifications</span>
-			@if (Model.Qualifications.Count == 0) { @:-
+			<span>Required qualifications</span>
+			@if (Model.Qualifications.Count == 0) { @:None specified
 			}
 			@foreach (Qualification q in Model.Qualifications)
 			{
-				<div>@q.qualification <small>(@q.qualification_level - @q.qualification_area)</small></div>
+				<div>@q.qualification <small>(@q.qualification_level · @q.qualification_area)</small></div>
 			}
 		</div>
 		<div class="wide">
-			<span>Required Experience</span>
-			@if (Model.Experiences.Count == 0) { @:-
+			<span>Required experience</span>
+			@if (Model.Experiences.Count == 0) { @:None specified
 			}
 			@foreach (Experience e in Model.Experiences)
 			{
-				<div>@e.experience_years year(s)@(string.IsNullOrEmpty(e.experience_area) ? "" : " in " + e.experience_area)</div>
+				<div>@e.experience_years @(e.experience_years == 1 ? "year" : "years")@(string.IsNullOrEmpty(e.experience_area) ? "" : " in " + e.experience_area)</div>
 			}
 		</div>
 	</div>

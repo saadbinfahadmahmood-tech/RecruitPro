@@ -1,8 +1,8 @@
-﻿@using Recruit_Pro.Models
+@using Recruit_Pro.Models
 @using Recruit_Pro.Models.enums__for_handling_lookups_
 @model Interview?
 @{
-	ViewData["Title"] = "Attendance";
+	ViewData["Title"] = "Interview attendance";
 	List<Interview> interviews = ViewBag.Interviews;
     ViewData["BackController"] = "Interview";
     ViewData["BackLabel"] = "Back to interviews";
@@ -13,35 +13,30 @@
         ViewData["BackRoute"] = new Dictionary<string, string> { ["id"] = Model.interview_id.ToString() };
     }
 }
-<div class="card upperbox">
-	<div class="left">
-		<h2>Attendance</h2>
-		<p>Mark who came to the interview</p>
-	</div>
-	<div class="right">
-		<form asp-controller="Attendance" asp-action="Index" method="get" class="inline-form">
-			<select name="interviewId" style="width: 380px;" data-searchable aria-label="Interview">
-				<option value="0">- select interview -</option>
-				@foreach (Interview i in interviews)
-				{
-					<option value="@i.interview_id" selected="@(Model != null && Model.interview_id == i.interview_id)">#@i.interview_id - @i.position_title (@i.interview_date.ToString("dd-MMM-yyyy HH:mm"))</option>
-				}
-			</select>
-			<button type="submit" class="btn btn-primary">Show</button>
-		</form>
-	</div>
-</div>
+<header class="upperbox">
+    <div class="left">
+        <h1>Interview attendance</h1>
+        <p>Record attendance for each candidate on the interview roster.</p>
+    </div>
+</header>
+@{
+    var picker = ("Attendance", Model?.interview_id,
+        interviews.Select(i => (i.interview_id, i.position_title, i.interview_date)).ToList());
+}
+<partial name="_ReviewSelector" model="picker" />
 @if (Model != null)
 {
 	<div class="lowerbox details">
+        <h2>@Model.position_title · Interview ID @Model.interview_id</h2>
         <partial name="_CandidateSearch" model="@("attendance-rows")" />
-        <a asp-controller="Attendance" asp-action="Export" asp-route-interviewId="@Model.interview_id" class="btn btn-secondary">Export attendance</a>
-		<form asp-controller="Attendance" asp-action="Save" method="post" style="width: 100%;">
+        <a asp-controller="Attendance" asp-action="Export" asp-route-interviewId="@Model.interview_id" class="btn btn-secondary">Export full attendance</a>
+		<form asp-controller="Attendance" asp-action="Save" method="post" >
 			@Html.AntiForgeryToken()
 			<input type="hidden" name="interview_id" value="@Model.interview_id" />
-			<div class="table-scroll" tabindex="0" role="region" aria-label="Results table">
+			<div class="table-scroll" tabindex="0" role="region" aria-label="Attendance register">
 <table>
-				<thead><tr><th>Sr.</th><th>Candidate</th><th>CNIC</th><th>Attendance</th></tr></thead>
+                <caption class="sr-only">Attendance register</caption>
+				<thead><tr><th scope="col">No.</th><th scope="col">Candidate</th><th scope="col">CNIC</th><th scope="col">Attendance</th></tr></thead>
 				<tbody id="attendance-rows">
 					@{ int sr = 1; }
 					@foreach (Candidate_Interview ci in Model.CandidatesInterviews)
@@ -49,12 +44,13 @@
 						<tr data-search-candidate="@ci.candidate_name @ci.cnic @ci.application_id">
 							<td>@sr</td>
 							<td>
-                                <a asp-controller="Candidate" asp-action="Details" asp-route-id="@ci.cnic" asp-route-sourceInterviewId="@Model.interview_id">@ci.candidate_name</a><br />
+                                <a asp-controller="Candidate" asp-action="Details" asp-route-id="@ci.cnic" asp-route-sourceInterviewId="@Model.interview_id" asp-route-from="Attendance">@ci.candidate_name</a><br />
                                 <a asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@ci.cnic">Export profile</a>
                             </td>
 							<td>@ci.cnic<input type="hidden" name="cnic" value="@ci.cnic" /><input type="hidden" name="initial_status" value="@((int)ci.attendance_status)" /></td>
 							<td>
-								<select name="status" style="width: 140px; height: 34px;">
+								<label class="row-context" for="attendance-@ci.application_id">@ci.candidate_name · Application ID @ci.application_id</label>
+                                <select id="attendance-@ci.application_id" name="status" aria-label="Attendance for @ci.candidate_name, application @ci.application_id">
 									<option value="13" selected="@(ci.attendance_status == AttendanceStatus.Present)">Present</option>
 									<option value="14" selected="@(ci.attendance_status == AttendanceStatus.Absent)">Absent</option>
 									<option value="15" selected="@(ci.attendance_status == AttendanceStatus.Excused)">Excused</option>
@@ -72,7 +68,10 @@
 </div>
 			@if (Model.CandidatesInterviews.Count > 0)
 			{
-				<button type="submit" class="btn btn-primary" style="margin-top: 15px;">Save Attendance</button>
+				<div class="form-actions">
+                <strong role="status" data-attendance-count>0 changed</strong>
+                <button type="submit" class="btn btn-primary" >Save attendance</button>
+            </div>
 			}
 		</form>
 	</div>

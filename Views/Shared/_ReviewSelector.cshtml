@@ -1,0 +1,71 @@
+@model (string Module, int? SelectedId, List<(int Id, string Position, DateTime Date)> Records)
+@{
+    bool ads = Model.Module == "Screening";
+    var fieldId = ads ? "reviewAd" : "activeInterview";
+    var fieldName = ads ? "advertisementId" : "interviewId";
+    var label = ads ? "Advertisement" : "Interview";
+    var action = Model.Module switch
+    {
+        "Screening" => "View shortlist",
+        "Attendance" => "View attendance",
+        _ => "View evaluations"
+    };
+    var options = Model.Records.Select(record => new
+    {
+        record.Id,
+        Title = string.IsNullOrWhiteSpace(record.Position) ? $"{label} ID {record.Id}" : record.Position,
+        record.Date,
+        When = ads ? $"Posted {record.Date:d MMM yyyy}" : record.Date.ToString("d MMM yyyy · h:mm tt")
+    }).ToList();
+    var now = DateTime.Now;
+    var recent = ads ? options.OrderByDescending(item => item.Date) :
+        options.OrderBy(item => item.Date < now).ThenBy(item => Math.Abs((item.Date - now).Ticks));
+    var duplicates = options.GroupBy(item => (item.Title, item.When))
+        .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
+}
+<section class="review-picker" aria-label="Select @(ads ? "an advertisement" : "an interview")">
+    @if (options.Count == 0)
+    {
+        <p>@(ads ? "Create an advertisement to start screening applications." : "Schedule an interview before recording attendance or evaluations.")</p>
+        <a class="btn btn-primary" asp-controller="@(ads ? "Advertisement" : "Interview")" asp-action="Create">@(ads ? "Add advertisement" : "Schedule interview")</a>
+    }
+    else
+    {
+        <form asp-controller="@Model.Module" asp-action="Index" method="get" class="review-form">
+            <div class="field">
+                <label for="@fieldId">@label</label>
+                <select id="@fieldId" name="@fieldName" data-searchable data-schedule aria-label="@label">
+                    <option value="0">@(ads ? "Choose an advertisement" : "Choose an interview")</option>
+                    @foreach (var item in options)
+                    {
+                        var details = duplicates.Contains((item.Title, item.When)) ? $"{item.When} · ID {item.Id}" : item.When;
+                        <option value="@item.Id" selected="@(item.Id == Model.SelectedId)" data-position="@item.Title" data-when="@details">@item.Title · @details</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">@action
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+            </button>
+        </form>
+    }
+</section>
+@if (!Model.SelectedId.HasValue && options.Count > 0)
+{
+    <section class="review-list" aria-labelledby="recent-heading">
+        <header><h2 id="recent-heading">@(ads ? "Latest advertisements" : "Interview schedule")</h2>
+            <a asp-controller="@(ads ? "Advertisement" : "Interview")" asp-action="Index">@(ads ? "All advertisements" : "All interviews")
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+            </a>
+        </header>
+        @foreach (var item in recent.Take(6))
+        {
+            <a class="review-link" asp-controller="@Model.Module" asp-action="Index"
+               asp-route-advertisementId="@(ads ? (int?)item.Id : null)" asp-route-interviewId="@(ads ? null : (int?)item.Id)">
+                <span class="calendar-date" aria-hidden="true"><b>@item.Date.ToString("dd")</b>@item.Date.ToString("MMM")</span>
+                <span><strong>@item.Title</strong><small>@item.When</small></span>
+                <span class="review-reference">@label ID @item.Id</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+            </a>
+        }
+    </section>
+}
