@@ -1,4 +1,4 @@
-﻿using Recruit_Pro.Business_Logic_Layer;
+using Recruit_Pro.Business_Logic_Layer;
 using MySqlConnector;
 using Recruit_Pro.Models;
 using Recruit_Pro.Models.enums__for_handling_lookups_;
@@ -44,6 +44,7 @@ namespace Recruit_Pro.Data_Access_Layer
                     cnic = row["cnic"].ToString() ?? null!,
                     candidate_name = row["name"].ToString() ?? null!,
                     screening_review_json = dt.Columns.Contains("screening_review_json") ? row["screening_review_json"] as string : null,
+                    hr_criteria_review = dt.Columns.Contains("hr_criteria_review") ? row["hr_criteria_review"] as string : null,
                     applied_date = (row["applied_date"] == DBNull.Value) ? DateTime.MinValue : Convert.ToDateTime(row["applied_date"]),
                     remarks = (row["remarks"] == DBNull.Value) ? "" : row["remarks"].ToString(),
                     eligibility = (row["eligibility"] == DBNull.Value) ? ApplicationEligibility.PendingReview : (ApplicationEligibility)Convert.ToInt32(row["eligibility"]),
@@ -56,29 +57,82 @@ namespace Recruit_Pro.Data_Access_Layer
         public static bool UpdateEligibility(int applicationId, int advertisementId, ApplicationEligibility eligibility,
             string? comment, System.Security.Claims.ClaimsPrincipal actor)
         {
+            return SaveDecisions(advertisementId, [new ScreeningDecisionEdit(applicationId, (int)eligibility, comment, -1, null)], actor) == null;
+        }
+
+        // All edits and their audit records commit together, or none do.
+        public static string? SaveDecisions(int advertisementId, IReadOnlyList<ScreeningDecisionEdit> edits,
+            System.Security.Claims.ClaimsPrincipal actor)
+        {
             using var connection = SqlHelper.OpenConnection();
             using var tx = connection.BeginTransaction(IsolationLevel.ReadCommitted);
-            var keys = new[] { SqlHelper.Param("@id", applicationId), SqlHelper.Param("@ad", advertisementId) };
-            using var lookup = new MySqlCommand("""
-                SELECT eligibility FROM application WHERE application_id=@id AND advertisement_id=@ad FOR UPDATE;
-                """, connection, tx);
-            lookup.Parameters.AddRange(keys);
-            var stored = lookup.ExecuteScalar();
-            if (stored == null) return false;
-            var previous = stored is DBNull ? ApplicationEligibility.PendingReview : (ApplicationEligibility)Convert.ToInt32(stored);
+            string? criteriaHash = null;
+            if (edits.Any(e => e.CriteriaAssessment != null))
+            {
+                using var ad = new MySqlCommand("SELECT hiring_criteria FROM advertisement WHERE advertisement_id=@ad FOR UPDATE;", connection, tx);
+                ad.Parameters.AddWithValue("@ad", advertisementId);
+                var criteria = ad.ExecuteScalar();
+                if (criteria == null) return "Advertisement not found.";
+                criteriaHash = AdvertisementScreening.CriteriaHash((criteria as string ?? "").Trim());
+            }
+            foreach (var edit in edits.OrderBy(e => e.ApplicationId))
+            {
+                using var lookup = new MySqlCommand("""
+                    SELECT a.eligibility, a.comments_from_hr, a.cnic FROM application a
+                    WHERE a.application_id=@id AND a.advertisement_id=@ad FOR UPDATE;
+                    """, connection, tx);
+                lookup.Parameters.Add(
+                    SqlHelper.Param("@id", edit.ApplicationId)
+                );
 
-            SqlHelper.ExecuteNonQuery(connection, tx, """
-                UPDATE application SET eligibility=@eligibility, comments_from_hr=@comment
-                WHERE application_id=@id AND advertisement_id=@ad;
-                """, [SqlHelper.Param("@id", applicationId), SqlHelper.Param("@ad", advertisementId),
-                    SqlHelper.Param("@eligibility", (int)eligibility), SqlHelper.Param("@comment", comment)]);
-            string next = EligibilityLabel(eligibility);
-            string action = previous == eligibility || previous == ApplicationEligibility.PendingReview
-                ? $"Saved remarks as {next}" : $"Updated remarks from {EligibilityLabel(previous)} to {next}";
-            AuditTrail.RecruiterChange(connection, tx, actor, action,
-                $"applicationId={applicationId}, advertisementId={advertisementId}");
+                lookup.Parameters.Add(
+                    SqlHelper.Param("@ad", advertisementId)
+                );
+                ApplicationEligibility previous;
+                string comment, cnic;
+                using (var reader = lookup.ExecuteReader())
+                {
+                    if (!reader.Read()) return $"Application {edit.ApplicationId} is not in this advertisement.";
+                    previous = reader.IsDBNull(0) ? ApplicationEligibility.PendingReview : (ApplicationEligibility)reader.GetInt32(0);
+                    comment = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    cnic = reader.GetString(2);
+                }
+                if (edit.ExpectedEligibility >= 0 && ((int)previous != edit.ExpectedEligibility || comment != (edit.ExpectedComments ?? "")))
+                    return $"Application {edit.ApplicationId} changed since you opened it. No changes saved. Reload and review before retrying.";
+                if (edit.CriteriaAssessment != null)
+                {
+                    if (edit.CriteriaHash != criteriaHash || edit.CriteriaAssessment is not ("unreviewed" or "meets" or "does_not_meet" or "review"))
+                        return "The advertised criteria changed or the HR assessment is invalid. Reload and review.";
+                    using var checkReview = new MySqlCommand("SELECT hr_criteria_review FROM application WHERE application_id=@id AND advertisement_id=@ad;", connection, tx);
+                    checkReview.Parameters.AddWithValue("@id", edit.ApplicationId);
+                    checkReview.Parameters.AddWithValue("@ad", advertisementId);
+                    var previousReview = checkReview.ExecuteScalar() as string ?? "";
+                    if (previousReview != (edit.ExpectedCriteriaReview ?? "")) return $"Application {edit.ApplicationId} criteria assessment changed. Reload before retrying.";
+                    var nextReview = edit.CriteriaAssessment == "unreviewed" ? "" : criteriaHash + ":" + edit.CriteriaAssessment;
+                    SqlHelper.ExecuteNonQuery(connection, tx, "UPDATE application SET hr_criteria_review=@review WHERE application_id=@id AND advertisement_id=@ad;",
+                        [SqlHelper.Param("@review", nextReview), SqlHelper.Param("@id", edit.ApplicationId), SqlHelper.Param("@ad", advertisementId)]);
+                    if (previousReview != nextReview) AuditTrail.RecruiterChange(connection, tx, actor, "Recorded HR criteria assessment: " + edit.CriteriaAssessment, $"applicationId={edit.ApplicationId}, advertisementId={advertisementId}");
+                }
+                var eligibility = (ApplicationEligibility)edit.Eligibility;
+                if (eligibility == ApplicationEligibility.Eligible)
+                {
+                    using var check = new MySqlCommand("SELECT 1 FROM candidate c WHERE c.cnic=@cnic AND (c.status=@blacklisted OR EXISTS (SELECT 1 FROM blacklisted_candidates b WHERE b.cnic=c.cnic)) LIMIT 1;", connection, tx);
+                    check.Parameters.AddWithValue("@cnic", cnic);
+                    check.Parameters.AddWithValue("@blacklisted", (int)CandidateStatus.Blacklisted);
+                    if (check.ExecuteScalar() != null) return $"Application {edit.ApplicationId} is blacklisted and cannot be marked eligible.";
+                }
+                SqlHelper.ExecuteNonQuery(connection, tx, """
+                    UPDATE application SET eligibility=@eligibility, comments_from_hr=@comment
+                    WHERE application_id=@id AND advertisement_id=@ad;
+                    """, [SqlHelper.Param("@id", edit.ApplicationId), SqlHelper.Param("@ad", advertisementId),
+                        SqlHelper.Param("@eligibility", edit.Eligibility), SqlHelper.Param("@comment", edit.Comments)]);
+                string next = EligibilityLabel(eligibility);
+                string action = previous == eligibility || previous == ApplicationEligibility.PendingReview
+                    ? $"Saved remarks as {next}" : $"Updated remarks from {EligibilityLabel(previous)} to {next}";
+                AuditTrail.RecruiterChange(connection, tx, actor, action, $"applicationId={edit.ApplicationId}, advertisementId={advertisementId}");
+            }
             tx.Commit();
-            return true;
+            return null;
         }
 
         private static string EligibilityLabel(ApplicationEligibility value) => value switch

@@ -6,7 +6,7 @@ if (menuButton && sidebar) {
     const scrim = document.querySelector('#sidebarScrim');
     const main = document.querySelector('.main-content');
     const mobile = window.matchMedia('(max-width: 820px)');
-    let desktopOpen = true;
+    let desktopOpen = false;
     let mobileOpen = false;
 
     function updateNavigation() {
@@ -55,7 +55,7 @@ if (menuButton && sidebar) {
     });
     window.addEventListener('pageshow', event => {
         if (!event.persisted) return;
-        desktopOpen = true;
+        desktopOpen = false;
         mobileOpen = false;
         updateNavigation();
     });
@@ -65,6 +65,32 @@ if (menuButton && sidebar) {
 for (const button of document.querySelectorAll('[data-dismiss-notice]')) {
     button.hidden = false;
     button.addEventListener('click', () => button.closest('.notice').remove());
+}
+
+// Asynchronous application-styled confirmations for client-side actions.
+// The dialog uses textContent for all user-derived text and resolves false on Escape.
+let actionDialog;
+function askActionConfirmation(title, message, actionLabel, danger = false) {
+    if (!actionDialog) {
+        actionDialog = document.createElement('dialog');
+        actionDialog.className = 'confirm-dialog action-confirm-dialog';
+        actionDialog.id = 'actionConfirmDialog';
+        actionDialog.setAttribute('aria-labelledby', 'actionConfirmTitle');
+        actionDialog.setAttribute('aria-describedby', 'actionConfirmMessage');
+        actionDialog.innerHTML = `<form method="dialog"><span class="dialog-kicker">REVIEW ACTION</span><h2 id="actionConfirmTitle"></h2><p id="actionConfirmMessage"></p><div class="confirm-actions"><button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button><button type="submit" value="confirm" class="btn btn-primary" data-action-accept>Continue</button></div></form>`;
+        document.body.append(actionDialog);
+    }
+    if (actionDialog.open) return Promise.resolve(false);
+    actionDialog.querySelector('#actionConfirmTitle').textContent = title;
+    actionDialog.querySelector('#actionConfirmMessage').textContent = message;
+    const accept = actionDialog.querySelector('[data-action-accept]');
+    accept.textContent = actionLabel;
+    accept.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+    actionDialog.returnValue = '';
+    return new Promise(resolve => {
+        actionDialog.addEventListener('close', () => resolve(actionDialog.returnValue === 'confirm'), { once: true });
+        actionDialog.showModal();
+    });
 }
 
 const confirmDialog = document.querySelector('#confirmDialog');
@@ -213,23 +239,38 @@ for (const panel of document.querySelectorAll('[data-selection-table]')) {
 for (const shortlist of document.querySelectorAll('[data-shortlist]')) {
     const search = shortlist.querySelector('[data-shortlist-search]');
     const buttons = [...shortlist.querySelectorAll('[data-filter]')];
-    const rows = [...shortlist.querySelectorAll('tr[data-elig]')];
-    const empty = shortlist.querySelector('[data-shortlist-empty]');
+    let rows = [...shortlist.querySelectorAll('tr[data-elig]')];
+    let empty = shortlist.querySelector('[data-shortlist-empty]');
     let filter = 'all';
+    const reportFilter = shortlist.querySelector('[data-report-filter]');
+    const summaryDialog = shortlist.querySelector('[data-summary-dialog]');
+    let busy = false;
 
     function refresh() {
         const terms = normalizeSearch(search.value).split(/\s+/);
         let matches = 0;
         for (const row of rows) {
-            const text = normalizeSearch(row.dataset.candidateSearch);
-            row.hidden = (filter !== 'all' && row.dataset.elig !== filter) || !terms.every(term => text.includes(term));
+            const text = normalizeSearch(row.dataset.candidateSearch + ' ' + (row.querySelector('.screen-short-remarks')?.textContent || ''));
+            row.hidden = (filter !== 'all' && row.dataset.elig !== filter) || (reportFilter && reportFilter.value !== 'all' && row.dataset.report !== reportFilter.value) || !terms.every(term => text.includes(term));
             if (!row.hidden) matches++;
         }
         empty.hidden = matches > 0;
         shortlist.querySelector('[data-visible-count]').textContent = ' · ' + matches + ' visible';
+        for (const button of shortlist.querySelectorAll('[data-bulk]')) button.disabled = !matches || busy;
     }
 
     search.addEventListener('input', refresh);
+    reportFilter?.addEventListener('change', refresh);
+    shortlist.addEventListener('screening-reports-updated', refresh);
+    shortlist.addEventListener('click', event => {
+        const trigger = event.target.closest('[data-view-summary]');
+        if (!trigger || !summaryDialog) return;
+        const template = trigger.closest('td').querySelector('[data-summary-template]');
+        if (!template) return;
+        summaryDialog.querySelector('[data-summary-content]').replaceChildren(template.content.cloneNode(true));
+        summaryDialog.showModal();
+    });
+    summaryDialog?.querySelector('[data-close-summary]').addEventListener('click', () => summaryDialog.close());
     for (const button of buttons) {
         button.addEventListener('click', () => {
             filter = button.dataset.filter;
@@ -295,31 +336,162 @@ for (const shortlist of document.querySelectorAll('[data-shortlist]')) {
     });
 
     const edits = new Set();
+    const baseline = new Map();
     const banner = shortlist.querySelector('[data-unsaved-summary]');
-    for (const form of shortlist.querySelectorAll('.hr-decision')) {
-        const values = () => JSON.stringify([...new FormData(form)]);
-        const saved = values();
-        function changed() {
-            if (values() === saved) edits.delete(form);
-            else edits.add(form);
-            form.closest('tr').classList.toggle('dirty', edits.has(form));
-            banner.hidden = !edits.size;
-            banner.textContent = edits.size + (edits.size === 1 ? ' unsaved HR decision.' : ' unsaved HR decisions.') + ' Save each row separately. Leaving this page discards edits in other rows.';
-        }
-        form.addEventListener('input', changed);
-        form.addEventListener('change', changed);
+    const saveAll = shortlist.querySelector('[data-save-all]');
+    const discard = shortlist.querySelector('[data-discard-edits]');
+    const message = shortlist.querySelector('[data-save-message]');
+    const fields = form => ({ eligibility: Number(form.elements.eligibility.value), comments: form.elements.comments.value, criteriaAssessment: form.elements.criteriaAssessment?.value });
+    function notify(text, error = false) {
+        message.hidden = false;
+        message.className = 'notice ' + (error ? 'notice-error' : 'notice-success');
+        message.textContent = text;
     }
-    let sent;
-    document.addEventListener('submit', event => {
-        if (event.defaultPrevented || event.target.method === 'dialog') return;
-        sent = event.target;
+    function updateControls(updateRows = false) {
+        banner.textContent = edits.size ? `${edits.size} unsaved change(s) · includes hidden rows` : 'All changes saved.';
+        saveAll.disabled = busy || !edits.size;
+        discard.disabled = busy || !edits.size;
+        if (updateRows) {
+            for (const form of baseline.keys()) for (const control of form.elements) {
+                if (control.matches('input:not([type=hidden]),select,textarea,button')) control.disabled = busy;
+            }
+            refresh();
+        }
+    }
+    function track(form) {
+        const current = fields(form), saved = baseline.get(form);
+        if (current.eligibility === saved.eligibility && current.comments === saved.comments && current.criteriaAssessment === saved.criteriaAssessment) edits.delete(form);
+        else edits.add(form);
+        form.closest('tr').classList.toggle('dirty', edits.has(form));
+    }
+    function initializeRows() {
+        baseline.clear(); edits.clear();
+        for (const form of shortlist.querySelectorAll('.hr-decision')) baseline.set(form, fields(form));
+        updateControls(true);
+    }
+    shortlist.addEventListener('input', event => {
+        const form = event.target.form || event.target.closest('.hr-decision');
+        if (form && baseline.has(form)) { track(form); updateControls(); }
     });
+    shortlist.addEventListener('change', event => {
+        const form = event.target.form || event.target.closest('.hr-decision');
+        if (form && baseline.has(form)) { track(form); updateControls(); }
+    });
+    for (const button of shortlist.querySelectorAll('[data-bulk]')) button.addEventListener('click', async () => {
+        if (busy) return;
+        const visible = rows.filter(row => !row.hidden);
+        // Rejections are not staged in bulk from an Ollama-filtered list: each one needs a human look.
+        if (button.dataset.bulk === '11' && reportFilter && reportFilter.value !== 'all') { notify('Ineligible cannot be set in bulk while filtering by Ollama Status. Review each applicant.', true); return; }
+        if (!visible.length || !await askActionConfirmation('Review bulk change', `Stage ${button.textContent.trim()} for ${visible.length} visible candidate(s)? Nothing is saved until you choose Save all changes.`, 'Stage changes')) return;
+        if (busy) return;
+        for (const row of visible) {
+            const form = row.querySelector('.hr-decision');
+            form.elements.eligibility.value = button.dataset.bulk;
+            track(form);
+        }
+        updateControls();
+        notify(`Staged decisions for ${visible.length} visible candidate(s). Save all changes to commit.`);
+    });
+    discard.addEventListener('click', async () => {
+        if (busy || !await askActionConfirmation('Discard unsaved changes?', 'Your saved decisions will stay unchanged. All unsaved edits on this page, including hidden rows, will be discarded.', 'Discard changes', true)) return;
+        if (busy) return;
+        for (const form of [...edits]) {
+            const saved = baseline.get(form);
+            form.elements.eligibility.value = saved.eligibility;
+            form.elements.comments.value = saved.comments;
+            if (form.elements.criteriaAssessment) form.elements.criteriaAssessment.value = saved.criteriaAssessment;
+            track(form);
+        }
+        updateControls(); notify('Unsaved changes discarded.');
+    });
+    async function save(forms) {
+        if (busy || !forms.length) return;
+        if (forms.some(form => !form.reportValidity())) return;
+        const token = forms[0].querySelector('[name=__RequestVerificationToken]').value;
+        const payload = { advertisementId: Number(forms[0].elements.advertisementId.value), edits: forms.map(form => ({
+            applicationId: Number(form.elements.applicationId.value), ...fields(form),
+            expectedEligibility: baseline.get(form).eligibility, expectedComments: baseline.get(form).comments,
+            expectedCriteriaReview: form.elements.expectedCriteriaReview?.value, criteriaHash: form.elements.criteriaHash?.value
+        })) };
+        busy = true; updateControls(true); notify('Saving decisions…');
+        try {
+            const response = await fetch(shortlist.dataset.saveUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token, Accept: 'application/json' }, body: JSON.stringify(payload) });
+            if (response.redirected) throw new Error('Session expired. Sign in again before saving.');
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || result.saved !== forms.length) throw new Error(result.message || 'Save could not be confirmed. Your edits are still here.');
+            for (const form of forms) {
+                const value = fields(form), row = form.closest('tr'), badge = row.querySelector('[data-saved-eligibility], td .badge');
+                baseline.set(form, value); row.dataset.elig = String(value.eligibility);
+                if (form.elements.criteriaAssessment) {
+                    row.dataset.hr = value.criteriaAssessment;
+                    const chip = row.querySelector('[data-criteria-status]');
+                    if (chip) {
+                        chip.dataset.state = value.criteriaAssessment;
+                        chip.querySelector('[data-criteria-label]').textContent = {meets:'Met',does_not_meet:'Not met',review:'Needs review',unreviewed:'Pending'}[value.criteriaAssessment] || 'Pending';
+                    }
+                    form.elements.expectedCriteriaReview.value = value.criteriaAssessment === 'unreviewed' ? '' : form.elements.criteriaHash.value + ':' + value.criteriaAssessment;
+                }
+                badge.textContent = {10:'Eligible',11:'Ineligible',12:'Pending review'}[value.eligibility];
+                badge.className = 'badge ' + {10:'badge-success',11:'badge-danger',12:'badge-warning'}[value.eligibility];
+                track(form);
+            }
+            notify(`${result.saved} decision(s) saved.`); describeExport();
+        } catch (error) { notify(error.message || 'Save failed. Changes retained.', true); }
+        finally { busy = false; updateControls(true); }
+    }
+    saveAll.addEventListener('click', () => save([...edits]));
+    shortlist.addEventListener('submit', event => {
+        if (!event.target.matches('.hr-decision')) return;
+        event.preventDefault(); save([event.target]);
+    });
+    async function applyFilters(clear = false) {
+        if (busy) return;
+        if (edits.size) { notify('Save or discard unsaved decisions before changing advanced filters.', true); return; }
+        const data = new FormData(filterForm);
+        const submittedRules = rules();
+        if (clear) for (const key of [...data.keys()]) if (key.startsWith('Filters[') || key.startsWith('SortLevels[') || ['Match','SortField','SortDirection','SortValue'].includes(key)) data.delete(key);
+        busy = true; updateControls(true); notify('Loading matching candidates…');
+        try {
+            const response = await fetch(filterForm.action, { method:'POST', body:data });
+            if (!response.ok || response.redirected) throw new Error('Could not load filters. Check your session.');
+            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const incoming = html.querySelector('[data-shortlist]');
+            const error = html.querySelector('.notice-error');
+            if (!incoming || error) throw new Error(error?.textContent.trim() || 'Could not load filtered candidates.');
+            shortlist.querySelector('tbody').replaceChildren(...incoming.querySelector('tbody').children);
+            shortlist.querySelector('.screen-result-count').replaceChildren(...incoming.querySelector('.screen-result-count').childNodes);
+            rows = [...shortlist.querySelectorAll('tr[data-elig]')]; empty = shortlist.querySelector('[data-shortlist-empty]');
+            if (clear) {
+                filterForm.elements.Match.value = 'all';
+                filterForm.querySelector('[data-sort-levels]')?.dispatchEvent(new Event('reset-sort-levels'));
+                if (filterForm.elements.SortField) filterForm.elements.SortField.value = 'applicationId';
+                if (filterForm.elements.SortDirection) filterForm.elements.SortDirection.value = 'asc';
+                if (filterForm.elements.SortValue) filterForm.elements.SortValue.value = 'lowest';
+                const filterRows = filterForm.querySelector('[data-filter-rows]');
+                for (const row of [...filterRows.children]) row.querySelector('[data-remove-filter]').click();
+            }
+            if (clear) {
+                search.value = ''; filter = 'all';
+                if (reportFilter) reportFilter.value = 'all';
+
+                for (const button of buttons) {
+                    button.classList.toggle('btn-primary', button.dataset.filter === 'all');
+                    button.setAttribute('aria-pressed', String(button.dataset.filter === 'all'));
+                }
+            }
+            originalRules = clear ? rules() : submittedRules; initializeRows(); describeExport(); notify('Candidate list updated.');
+        } catch (error) { notify(error.message, true); }
+        finally { busy = false; updateControls(true); }
+    }
+    filterForm.addEventListener('submit', event => {
+        if (event.submitter?.hasAttribute('formaction')) return; // normal download
+        event.preventDefault(); applyFilters();
+    });
+    shortlist.querySelector('[data-clear-screen-filters]').addEventListener('click', event => { event.preventDefault(); applyFilters(true); });
     window.addEventListener('beforeunload', event => {
-        const otherEdits = [...edits].some(form => form !== sent);
-        const rulesChanged = sent !== filterForm && rules() !== originalRules;
-        sent = null;
-        if (otherEdits || rulesChanged) { event.preventDefault(); event.returnValue = true; }
+        if (edits.size || busy) { event.preventDefault(); event.returnValue = true; }
     });
+    initializeRows();
 }
 
 if (typeof TomSelect === 'function') {
@@ -416,6 +588,52 @@ if (typeof TomSelect === 'function') {
     }, { capture: true, passive: true });
 }
 
+// Multi-level sort rows: contiguous names are required by ASP.NET Core model binding.
+for (const panel of document.querySelectorAll('[data-screen-filter-panel]')) {
+    const levels = panel.querySelector('[data-sort-levels]');
+    const add = panel.querySelector('[data-add-sort-level]');
+    if (!levels || !add || !levels.firstElementChild) continue;
+    const maximum = 5;
+    function renumber() {
+        const rows = [...levels.children];
+        rows.forEach((row, index) => {
+            row.querySelector('[data-sort-label]').textContent = `Level ${index + 1}`;
+            for (const control of row.querySelectorAll('[data-sort-part]')) {
+                control.name = `SortLevels[${index}].${control.dataset.sortPart}`;
+            }
+            row.querySelector('[data-remove-sort-level]').disabled = rows.length === 1;
+        });
+        add.disabled = rows.length >= maximum;
+    }
+    add.addEventListener('click', () => {
+        if (levels.children.length >= maximum) return;
+        const row = levels.firstElementChild.cloneNode(true);
+        const field = row.querySelector('[data-sort-part=Field]');
+        const used = new Set([...levels.querySelectorAll('[data-sort-part=Field]')].map(select => select.value));
+        field.value = [...field.options].find(option => !used.has(option.value))?.value || 'applicationId';
+        row.querySelector('[data-sort-part=Direction]').value = 'asc';
+        row.querySelector('[data-sort-part=Value]').value = 'lowest';
+        levels.append(row);
+        renumber();
+        field.focus();
+    });
+    levels.addEventListener('click', event => {
+        const remove = event.target.closest('[data-remove-sort-level]');
+        if (!remove || levels.children.length === 1) return;
+        remove.closest('[data-sort-row]').remove();
+        renumber();
+    });
+    levels.addEventListener('reset-sort-levels', () => {
+        const first = levels.firstElementChild;
+        levels.replaceChildren(first);
+        first.querySelector('[data-sort-part=Field]').value = 'applicationId';
+        first.querySelector('[data-sort-part=Direction]').value = 'asc';
+        first.querySelector('[data-sort-part=Value]').value = 'lowest';
+        renumber();
+    });
+    renumber();
+}
+
 for (const panel of document.querySelectorAll('[data-screen-filter-panel]')) {
     const rows = panel.querySelector('[data-filter-rows]');
     const template = panel.querySelector('[data-filter-template]');
@@ -472,8 +690,73 @@ for (const panel of document.querySelectorAll('[data-screen-filter-panel]')) {
     refreshRows();
 }
 
-for (const panel of document.querySelectorAll('[data-screening-progress]')) {
-    if (!['queued', 'running'].includes(panel.dataset.phase)) continue;
+function initializeScreeningProgress(panel) {
+    if (panel.dataset.initialized) return;
+    panel.dataset.initialized = 'true';
+    const runButton = document.querySelector('[data-run-screening] button[type=submit]');
+    const refresh = panel.querySelector('[data-review-refresh]');
+    let lastReviewLoad = 0, lastLoadedSaved = 0;
+    async function loadReviews(event) {
+        event?.preventDefault();
+        if (refresh.getAttribute('aria-busy') === 'true') return false;
+        lastReviewLoad = Date.now();
+        refresh.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(refresh.href, {cache:'no-store'});
+            if (!response.ok || response.redirected) throw new Error('Could not load latest reviews.');
+            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const incoming = new Map([...html.querySelectorAll('[data-shortlist] tr[data-application]')].map(row => [row.dataset.application, row]));
+            if (!html.querySelector('[data-shortlist]')) throw new Error('Sign in again to load reviews.');
+            for (const row of document.querySelectorAll('[data-shortlist] tr[data-application]')) {
+                const source = incoming.get(row.dataset.application);
+                if (source) {
+                    for (const selector of ['.screen-evidence', '[data-screening-remarks]']) {
+                        const current = row.querySelector(selector), updated = source.querySelector(selector);
+                        if (current && updated) current.replaceChildren(...updated.childNodes);
+                    }
+                    row.dataset.report = source.dataset.report || 'pending';
+                }
+            }
+            document.querySelector('[data-shortlist]')?.dispatchEvent(new Event('screening-reports-updated'));
+            const status = panel.querySelector('[data-screening-message]');
+            status.textContent = status.textContent.replace(/ Latest AI evidence loaded.*$/, '') + ' Latest AI evidence loaded; HR drafts and filters preserved.';
+            return true;
+        } catch (error) { panel.querySelector('[data-screening-message]').textContent = error.message; return false; }
+        finally { refresh.removeAttribute('aria-busy'); }
+    }
+    refresh.addEventListener('click', loadReviews);
+    const pause = panel.querySelector('[data-pause-screening]');
+    const activePhases = ['queued','running','pausing','paused'];
+    let changingPause = false;
+    let pauseRevision = 0;
+    function showPhase(phase) {
+        panel.dataset.phase = phase;
+        if (pause) {
+            pause.hidden = !activePhases.includes(phase);
+            pause.textContent = ['paused','pausing'].includes(phase) ? 'Resume screening' : 'Pause screening';
+            pause.disabled = changingPause;
+        }
+        refresh.hidden = !['paused','complete','error'].includes(phase);
+    }
+    pause?.addEventListener('click', async () => {
+        if (changingPause || !activePhases.includes(panel.dataset.phase)) return;
+        changingPause = true; pauseRevision++; pause.disabled = true;
+        const requested = !['paused','pausing'].includes(panel.dataset.phase);
+        try {
+            const token = document.querySelector('[data-run-screening] [name=__RequestVerificationToken]').value;
+            const url = new URL(panel.dataset.pauseUrl, document.baseURI);
+            url.searchParams.set('paused', String(requested));
+            const response = await fetch(url, {method:'POST',headers:{RequestVerificationToken:token,Accept:'application/json'}});
+            if (!response.ok || response.redirected) throw new Error('Could not change screening state.');
+            const result = await response.json();
+            showPhase(result.phase); panel.querySelector('[data-screening-message]').textContent = result.message;
+            if (result.phase === 'paused') await loadReviews();
+        } catch(error) { panel.querySelector('[data-screening-message]').textContent = error.message; }
+        finally { changingPause = false; pause.disabled = false; }
+    });
+    showPhase(panel.dataset.phase);
+    if (!activePhases.includes(panel.dataset.phase)) { refresh.hidden = false; return; }
+    if (runButton) runButton.disabled = true;
 
     const bar = panel.querySelector('progress');
     const message = panel.querySelector('[data-screening-message]');
@@ -484,22 +767,31 @@ for (const panel of document.querySelectorAll('[data-screening-progress]')) {
     let retries = 0;
 
     async function checkProgress() {
+        if (!panel.isConnected) return;
         try {
+            const revision = pauseRevision;
             const response = await fetch(panel.dataset.progressUrl, {
                 cache: 'no-store',
                 headers: { Accept: 'application/json' }
             });
             if (response.redirected || response.status === 401) {
                 message.textContent = 'Sign in again to see Intelligent Screening progress.';
+                if (runButton) runButton.disabled = false;
+                if (pause) pause.disabled = true;
                 return;
             }
             if (response.status === 404) {
-                message.textContent = 'This screening run is no longer available. Reload to see saved reviews.';
+                message.textContent = 'This screening run is no longer available. Load latest reviews or restart screening.';
+                if (runButton) runButton.disabled = false; refresh.hidden = false;
+                if (pause) pause.disabled = true;
                 return;
             }
             if (!response.ok) throw new Error('Progress unavailable');
 
             const progress = await response.json();
+            if (changingPause || revision !== pauseRevision) { window.setTimeout(checkProgress, 1200); return; }
+            const previousPhase = panel.dataset.phase;
+            showPhase(progress.phase);
             retries = 0;
             bar.max = progress.total;
             bar.value = progress.processed;
@@ -509,12 +801,16 @@ for (const panel of document.querySelectorAll('[data-screening-progress]')) {
             failed.textContent = progress.failed;
             skipped.textContent = progress.skipped;
 
+            if (!progress.finished && ((progress.phase === 'paused' && previousPhase !== 'paused') ||
+                (progress.saved > lastLoadedSaved && Date.now() - lastReviewLoad >= 5000))) {
+                if (await loadReviews()) lastLoadedSaved = progress.saved;
+            }
             if (progress.finished) {
                 // Always leave the review context intact, including search, filters and scroll.
                 panel.dataset.phase = progress.phase;
-                const refresh = panel.querySelector('[data-review-refresh]');
                 refresh.hidden = false;
-                message.textContent += ' Load latest reviews when ready. This replaces the current page.';
+                if (runButton) runButton.disabled = false;
+                await loadReviews();
                 return;
             }
         } catch {
@@ -522,7 +818,7 @@ for (const panel of document.querySelectorAll('[data-screening-progress]')) {
             message.textContent = retries < 4
                 ? 'Reconnecting to Intelligent Screening…'
                 : 'Progress is unavailable. Reload this page to check the latest status.';
-            if (retries >= 4) return;
+            if (retries >= 4) { if (runButton) runButton.disabled = false; refresh.hidden = false; return; }
         }
 
         window.setTimeout(checkProgress, retries > 0 ? 3000 : 1200);
@@ -530,6 +826,37 @@ for (const panel of document.querySelectorAll('[data-screening-progress]')) {
 
     checkProgress();
 }
+for (const panel of document.querySelectorAll('[data-screening-progress]')) initializeScreeningProgress(panel);
+// The existing confirmation handler runs first; only the confirmed submission reaches fetch.
+document.addEventListener('submit', async event => {
+    const form = event.target;
+    if (!form.matches('[data-run-screening]') || event.defaultPrevented) return;
+    event.preventDefault();
+    const button = form.querySelector('button[type=submit]');
+    if (button.disabled) return;
+    const data = new FormData(form);
+    button.disabled = true;
+    const previousLabel = button.textContent;
+    button.textContent = 'Starting…';
+    let running = false;
+    try {
+        const response = await fetch(form.action, {method:'POST', body:data});
+        if (!response.ok) throw new Error('Could not start screening.');
+        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const panel = html.querySelector('[data-screening-progress]');
+        if (!panel) throw new Error(html.querySelector('.notice-error,.notice-warning')?.textContent.trim() || 'Screening did not start. Check your session and configuration.');
+        form.parentElement.querySelector('[data-run-message]')?.remove();
+        document.querySelector('[data-screening-progress]')?.remove();
+        form.closest('.screening-criteria').after(panel);
+        running = ['queued','running','pausing','paused'].includes(panel.dataset.phase);
+        initializeScreeningProgress(panel);
+        if (!running) panel.querySelector('[data-review-refresh]').click();
+    } catch (error) {
+        let status = form.parentElement.querySelector('[data-run-message]');
+        if (!status) { status = document.createElement('p'); status.dataset.runMessage = ''; status.setAttribute('role','status'); form.after(status); }
+        status.textContent = error.message;
+    } finally { button.textContent = previousLabel; button.disabled = running; }
+});
 
 for (const search of document.querySelectorAll('[data-candidate-search]')) {
     const listId = search.dataset.candidateSearch;

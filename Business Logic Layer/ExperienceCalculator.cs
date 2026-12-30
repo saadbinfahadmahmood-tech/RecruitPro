@@ -1,4 +1,4 @@
-﻿using Recruit_Pro.Models;
+using Recruit_Pro.Models;
 
 namespace Recruit_Pro.Business_Logic_Layer
 {
@@ -69,7 +69,8 @@ namespace Recruit_Pro.Business_Logic_Layer
                 {
                     continue;
                 }
-                ExperiencePeriod period = MakePeriod(e.designation, e.organization, e.start_date, e.end_date, asOf);
+                DateTime? cappedEnd = e.end_date.HasValue && e.end_date.Value > asOf ? asOf : e.end_date;
+                ExperiencePeriod period = MakePeriod(e.designation, e.organization, e.start_date, cappedEnd, asOf);
                 if (period.end_date < period.start_date)
                 {
                     continue;

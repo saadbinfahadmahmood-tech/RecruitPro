@@ -15,13 +15,16 @@ public sealed class OllamaClient
     private readonly HttpClient _http;
     private readonly string _model;
     private readonly Uri? _chatUrl;
+    private readonly int _contextLength;
 
     public bool Enabled { get; }
+    public string Model => _model;
 
     public OllamaClient(HttpClient http, IConfiguration config)
     {
         _http = http;
         Enabled = config.GetValue<bool>("Ollama:Enabled", false);
+        _contextLength = Math.Max(2048, config.GetValue<int>("Ollama:ContextLength", 8192));
         _model = (config["Ollama:Model"] ?? "qwen2.5:7b").Trim();
         var baseUrl = (config["Ollama:BaseUrl"] ?? "http://localhost:11434").Trim();
         if (Uri.TryCreate(baseUrl, UriKind.Absolute, out var address) &&
@@ -65,7 +68,7 @@ public sealed class OllamaClient
             {
                 ["model"] = _model,
                 ["stream"] = false,
-                ["options"] = new { temperature = 0 },
+                ["options"] = new { temperature = 0, num_ctx = _contextLength },
                 ["messages"] = new[]
                 {
                     new { role = "system", content = system },

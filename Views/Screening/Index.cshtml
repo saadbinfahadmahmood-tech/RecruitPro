@@ -33,20 +33,21 @@
             <p>Automated screening is unavailable. You can still review applications and record HR decisions.</p>
         }
         <a asp-controller="Advertisement" asp-action="Edit" asp-route-id="@Model.Advertisement.advertisement_id">Edit advertisement</a>
-        <form asp-controller="Screening" asp-action="Run" method="post" class="inline-form">
+        <form asp-controller="Screening" asp-action="Run" method="post" class="inline-form" data-run-screening>
             @Html.AntiForgeryToken()
             <input type="hidden" name="advertisementId" value="@Model.Advertisement.advertisement_id" />
-            <span>Only pending applications will be assessed.</span>
+            <span>Only pending applications needing a new report will be assessed.</span>
+            <label class="inline-form"><input type="checkbox" name="rerun" value="true" /> Rescreen existing pending reports</label>
             <button type="submit" class="btn btn-success" data-confirm="Review pending applicants against this advertisement’s hiring criteria?" data-confirm-action="Run screening"
                         disabled="@(!Model.OllamaEnabled || string.IsNullOrWhiteSpace(Model.Advertisement.hiring_criteria) || Model.RunProgress is { Finished: false })">Run screening</button>
         </form>
-        <small>Evidence supports review. Only an HR decision changes eligibility.</small>
+        <small>Ollama Status is advice on whether the recorded profile meets the advertised criteria (Met, Not Met or Pending). It never changes HR Decision. Verify it before deciding.</small>
     </section>
 
     @if (Model.RunProgress is { } progress && Model.RunId is Guid runId)
 {
     <section class="screen-panel screening-progress" aria-labelledby="screening-progress-title"
-             data-screening-progress data-phase="@progress.Phase" data-progress-url="@Url.Action("Progress", new { id = runId })">
+             data-screening-progress data-phase="@progress.Phase" data-progress-url="@Url.Action("Progress", new { id = runId })" data-pause-url="@Url.Action("Pause", new { id = runId })">
         <h2 id="screening-progress-title">Screening progress</h2>
         <p data-screening-message role="status">@progress.Message</p>
         <progress class="screening-progress-bar" max="@progress.Total" value="@progress.Processed"
@@ -57,14 +58,18 @@
             <div><dt>Failed</dt><dd data-screening-failed>@progress.Failed</dd></div>
             <div><dt>Skipped</dt><dd data-screening-skipped>@progress.Skipped</dd></div>
         </dl>
+        <div class="screen-run-actions">
+            <button type="button" class="btn btn-secondary" data-pause-screening hidden="@progress.Finished">@(progress.Phase is "paused" or "pausing" ? "Resume screening" : "Pause screening")</button>
+            <small>Pause finishes the current request and saves its report before stopping. Resume continues with the remaining applications.</small>
+        </div>
         <a class="btn btn-secondary" data-review-refresh hidden asp-action="Index" asp-route-advertisementId="@Model.Advertisement.advertisement_id">Load latest reviews</a>
     </section>
 }
 
-    <section class="screen-panel" data-shortlist aria-labelledby="shortlist-title">
+    <section class="screen-panel" data-shortlist data-save-url="@Url.Action("SaveDecisions")" aria-labelledby="shortlist-title">
         <h2 id="shortlist-title">Candidate shortlist</h2>
-        <details class="screen-filter-panel" open="@(Model.Filter.Filters.Count > 0)" data-screen-filter-panel>
-            <summary>Advanced candidate filters</summary>
+        <details class="screen-filter-panel" open="@(Model.Filter.Filters.Count > 0 || Model.Filter.SortLevels.Count > 0)" data-screen-filter-panel>
+            <summary>Advanced candidate filters and sorting</summary>
             <form asp-action="Filter" method="post" id="shortlistFilters">
                 <input type="hidden" name="advertisementId" value="@Model.Advertisement.advertisement_id" />
                 <label class="screen-filter-mode">
@@ -82,10 +87,49 @@
                     }
                 </div>
                 <template data-filter-template><partial name="_FilterRow" model="new ScreeningFilter()" /></template>
+                @{
+                    var sortLevels = Model.Filter.SortLevels.Count > 0 ? Model.Filter.SortLevels :
+                        new List<ScreeningSortLevel> { new() { Field = Model.Filter.SortField, Direction = Model.Filter.SortDirection, Value = Model.Filter.SortValue } };
+                }
+                <h3>Multi-level sorting</h3>
+                <p>Levels are applied from top to bottom. The next level breaks ties in earlier levels.</p>
+                <div data-sort-levels>
+                    @for (int i = 0; i < sortLevels.Count; i++)
+                    {
+                        var level = sortLevels[i];
+                        <div class="screen-sort-controls" data-sort-row>
+                            <label><span data-sort-label>Level @(i + 1)</span>
+                                <select name="@($"SortLevels[{i}].Field")" data-sort-part="Field">
+                                    @foreach (var group in Recruit_Pro.Business_Logic_Layer.ScreeningFilters.SortFields.GroupBy(f => f.Group))
+                                    {
+                                        <optgroup label="@group.Key">
+                                            @foreach (var field in group) { <option value="@field.Key" selected="@(level.Field == field.Key)">@field.Label</option> }
+                                        </optgroup>
+                                    }
+                                </select>
+                            </label>
+                            <label>Direction
+                                <select name="@($"SortLevels[{i}].Direction")" data-sort-part="Direction">
+                                    <option value="asc" selected="@(level.Direction == "asc")">Ascending (A–Z / low–high)</option>
+                                    <option value="desc" selected="@(level.Direction == "desc")">Descending (Z–A / high–low)</option>
+                                </select>
+                            </label>
+                            <label>Multiple records
+                                <select name="@($"SortLevels[{i}].Value")" data-sort-part="Value">
+                                    <option value="lowest" selected="@(level.Value == "lowest")">Lowest / first alphabetically</option>
+                                    <option value="highest" selected="@(level.Value == "highest")">Highest / last alphabetically</option>
+                                </select>
+                            </label>
+                            <button type="button" class="btn btn-secondary" data-remove-sort-level disabled="@(sortLevels.Count == 1)">Remove level</button>
+                        </div>
+                    }
+                </div>
+                <button type="button" class="btn btn-secondary" data-add-sort-level disabled="@(sortLevels.Count >= 5)">+ Add sort level</button>
+                <p><small>Up to five levels. Missing values appear last at each level. Sorting rearranges records only; it does not calculate an AI suitability score or change decisions.</small></p>
                 <div class="screen-filter-actions">
                     <button type="button" class="btn btn-secondary" data-add-filter>Add filter</button>
-                    <a asp-action="Index" asp-route-advertisementId="@Model.Advertisement.advertisement_id" class="btn btn-secondary">Clear filters</a>
-                    <button type="submit" class="btn btn-primary">Apply filters</button>
+                    <a asp-action="Index" asp-route-advertisementId="@Model.Advertisement.advertisement_id" class="btn btn-secondary" data-clear-screen-filters>Clear all filters</a>
+                    <button type="submit" class="btn btn-primary">Apply filters and sort</button>
                 </div>
             </form>
         </details>
@@ -106,7 +150,14 @@
             <small>Export uses the advanced filters above and saved HR decisions. The quick filters and search below affect this page only.</small>
         </div>
         <p class="screen-result-count">Shortlist · @Model.Rows.Count of @Model.ApplicationCount @(Model.ApplicationCount == 1 ? "application" : "applications") <strong data-visible-count role="status"></strong></p>
-        <p class="notice notice-warning" data-unsaved-summary hidden role="status"></p>
+        <div class="screen-savebar" data-savebar>
+            <div><strong>Recruiter decisions</strong><p data-unsaved-summary role="status">All changes saved.</p></div>
+            <div class="screen-save-actions">
+                <button type="button" class="btn btn-secondary" data-discard-edits disabled>Discard edits</button>
+                <button type="button" class="btn btn-primary" data-save-all disabled>Save all changes</button>
+            </div>
+        </div>
+        <p class="notice" data-save-message hidden role="status"></p>
         <div class="screen-tools" role="group" aria-label="Filter candidates">
             <button type="button" data-filter="all" class="btn btn-primary" aria-pressed="true">All candidates</button>
             <button type="button" data-filter="10" class="btn" aria-pressed="false">Eligible</button>
@@ -114,13 +165,29 @@
             <button type="button" data-filter="12" class="btn" aria-pressed="false">Pending</button>
             <label for="shortlistSearch" class="sr-only">Search within the shortlist</label><input id="shortlistSearch" type="search" class="search-field" data-shortlist-search placeholder="Search candidates…" aria-label="Search candidates" />
         </div>
+        <div class="screen-tools screen-report-filters">
+            <label>Ollama Status <select data-report-filter aria-label="Ollama Status">
+                <option value="all">All</option><option value="met">Met</option><option value="not_met">Not Met</option><option value="pending">Pending</option>
+            </select></label>
+        </div>
+        <dialog class="screen-summary-dialog" data-summary-dialog aria-labelledby="screen-summary-title">
+            <div class="screen-summary-header"><div><span class="screen-summary-kicker">OLLAMA SCREENING · ADVISORY</span><h2 id="screen-summary-title">Screening summary</h2></div><button type="button" class="btn btn-secondary" data-close-summary aria-label="Close screening summary">Close</button></div>
+            <div data-summary-content></div>
+        </dialog>
+        <div class="screen-bulk" role="group" aria-label="Stage a decision for visible candidates">
+            <strong>Set all visible candidates:</strong>
+            <button type="button" class="btn btn-secondary" data-bulk="10">Eligible</button>
+            <button type="button" class="btn btn-secondary" data-bulk="11">Ineligible</button>
+            <button type="button" class="btn btn-secondary" data-bulk="12">Pending</button>
+            <small>Applies to current filters and search. Review and save to commit.</small>
+        </div>
         <div class="table-scroll screen-table" tabindex="0" role="region" aria-labelledby="shortlist-title">
-            <table>
-                <caption class="sr-only">Shortlisted applications and HR decisions</caption>
-                <thead>
-                    <tr><th scope="col">ID</th><th scope="col">Candidate name</th><th scope="col">Profile</th><th scope="col">Eligibility</th><th scope="col">Assessment &amp; evidence</th><th scope="col">HR decision</th></tr>
+            <table class="screening-candidate-table" role="table">
+                <caption class="sr-only">Shortlisted applications, Ollama evidence reports and HR decisions</caption>
+                <thead role="rowgroup">
+                    <tr role="row"><th scope="col" role="columnheader">ID</th><th scope="col" role="columnheader">Candidate name</th><th scope="col" role="columnheader">Profile</th><th scope="col" role="columnheader">Ollama Status <small class="screen-column-note">Advertised criteria</small></th><th scope="col" role="columnheader">Ollama Remarks</th><th scope="col" role="columnheader">HR Decision</th><th scope="col" role="columnheader">HR Remarks</th></tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @foreach (var row in Model.Rows)
                     {
                         var application = row.application;
@@ -131,42 +198,68 @@
                             ApplicationEligibility.InEligible => ("Ineligible", "badge-danger"),
                             _ => ("Pending review", "badge-warning")
                         };
-                        <tr data-elig="@((int)eligibility)" data-application="@application.application_id" data-candidate-search="@application.application_id @application.candidate_name @application.cnic @row.reasons">
-                            <td>@application.application_id</td>
-                            <th scope="row">@application.candidate_name</th>
-                            <td>
+                        var verdict = row.Review?.Verdict ?? "pending";
+                        var verdictLabel = verdict == "met" ? "Met" : verdict == "not_met" ? "Not Met" : "Pending";
+                        <tr role="row" data-report="@verdict" data-elig="@((int)eligibility)" data-application="@application.application_id" data-candidate-search="@application.application_id @application.candidate_name @application.cnic @row.reasons">
+                            <td role="cell" data-label="Application ID">@application.application_id</td>
+                            <th scope="row" role="rowheader" data-label="Candidate name">@application.candidate_name</th>
+                            <td role="cell" data-label="Profile" class="screen-profile-cell">
                                 <a class="btn btn-secondary btn-sm" asp-controller="Candidate" asp-action="Details"
                                    asp-route-id="@application.cnic" asp-route-screeningAdvertisementId="@Model.Advertisement.advertisement_id">View</a>
                                 <a class="btn btn-secondary btn-sm" asp-controller="Candidate" asp-action="ExportDetails" asp-route-id="@application.cnic" aria-label="Export profile for @application.candidate_name">Export</a>
                             </td>
-                            <td><span class="badge @badgeClass">@status</span></td>
-                            <td class="screen-evidence">
-                                @if (!string.IsNullOrWhiteSpace(row.reasons))
+                            <td role="cell" data-label="Ollama Status" class="screen-evidence">
+                                <span class="screen-status-chip" data-state="@verdict"><span aria-hidden="true"></span>@verdictLabel</span>
+                                @if (row.Review is { Version: >= ScreeningReview.CurrentVersion } review)
                                 {
-                                    <p>@row.reasons</p>
-                                }
-                                @if (row.Review is { } review)
-                                {
-                                    <details>
-                                        <summary>Screening result · @review.Result</summary>
-                                        <ul>
-                                            @foreach (var assessment in review.Evidence)
+                                    var met = review.Evidence.Count(e => e.Status == "met");
+                                    var failed = review.Evidence.Count(e => e.Status == "not_met");
+                                    var unclear = review.Evidence.Count - met - failed;
+                                    <button type="button" class="btn btn-secondary btn-sm screen-summary-trigger" data-view-summary>View screening summary</button>
+                                    <template data-summary-template>
+                                        <section class="summary-hero" data-state="@verdict">
+                                            <div>
+                                                <h3>@application.candidate_name</h3>
+                                                <p>Application @application.application_id</p>
+                                            </div>
+                                            <div class="summary-verdict"><span>Ollama Status</span><strong>@verdictLabel</strong></div>
+                                            <p class="summary-remarks">@review.ShortRemarks</p>
+                                        </section>
+                                        <dl class="summary-tally">
+                                            <div data-state="met"><dt>Met</dt><dd>@met</dd></div>
+                                            <div data-state="not_met"><dt>Not met</dt><dd>@failed</dd></div>
+                                            <div data-state="pending"><dt>To verify</dt><dd>@unclear</dd></div>
+                                        </dl>
+                                        <h3>Criteria checklist</h3>
+                                        <ol class="summary-checklist">
+                                            @foreach (var item in review.Evidence.OrderBy(e => e.Status == "not_met" ? 0 : e.Status == "unclear" ? 1 : 2))
                                             {
-                                                <li>
-                                                    <strong>@assessment.Criterion</strong>
-                                                    <div>@(assessment.Status == "met" ? "Met" : assessment.Status == "not_met" ? "Not met" : "Insufficient evidence")</div>
-                                                    @if (!string.IsNullOrWhiteSpace(assessment.Quote))
+                                                var state = item.Status == "unclear" ? "pending" : item.Status;
+                                                <li data-state="@state">
+                                                    <div class="summary-item-head">
+                                                        <p class="summary-requirement">@item.Criterion@if (item.Optional) { <em> (preferred)</em> }</p>
+                                                        <span class="screen-status-chip" data-state="@state"><span aria-hidden="true"></span>@(state == "met" ? "Met" : state == "not_met" ? "Not Met" : "To verify")</span>
+                                                    </div>
+                                                    <p>@item.Note</p>
+                                                    @if (!string.IsNullOrWhiteSpace(item.Comparison)) { <p class="summary-calc">@item.Comparison</p> }
+                                                    @if (!string.IsNullOrWhiteSpace(item.Quote))
                                                     {
-                                                        <q>@assessment.Quote</q>
+                                                        <ul>@foreach (var record in item.Quote.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <li>@record</li> }</ul>
                                                     }
                                                 </li>
                                             }
-                                        </ul>
-                                    </details>
+                                        </ol>
+                                        <details><summary>All qualification and employment records</summary><div class="evidence-record">@(review.AvailableRecords ?? "No records stored.")</div></details>
+                                        <p class="screen-summary-meta">Screened @(review.ScreenedAt?.ToLocalTime().ToString("d MMM yyyy, h:mm tt")) · Records as of @review.EvidenceAsOf · Model @review.Model. Advisory only: the HR Decision rests with the recruiter.</p>
+                                    </template>
                                 }
                             </td>
-                            <td>
-                                <form asp-action="SetEligibility" method="post" class="hr-decision" aria-label="HR decision for @application.candidate_name">
+                            <td role="cell" data-label="Ollama Remarks" class="screening-remarks-cell" data-screening-remarks>
+                                <p class="screen-short-remarks">@(row.Review is { Version: >= ScreeningReview.CurrentVersion } current ? current.ShortRemarks : row.Review != null ? "Older report without a verdict. Run screening again." : "Not screened yet.")</p>
+                            </td>
+                            <td role="cell" data-label="HR Decision" class="screen-hr-decision-cell">
+                                <span class="badge @badgeClass" data-saved-eligibility>@status</span>
+                                <form id="hr-form-@application.application_id" asp-action="SetEligibility" method="post" class="hr-decision" aria-label="HR decision for @application.candidate_name">
                                     <input type="hidden" name="applicationId" value="@application.application_id" />
                                     <input type="hidden" name="advertisementId" value="@Model.Advertisement.advertisement_id" />
                                     <strong class="row-context">@application.candidate_name · Application ID @application.application_id</strong>
@@ -176,16 +269,17 @@
                                         <option value="11" selected="@(eligibility == ApplicationEligibility.InEligible)">Ineligible</option>
                                         <option value="12" selected="@(eligibility == ApplicationEligibility.PendingReview)">Pending</option>
                                     </select>
-                                    <label for="comment-@application.application_id">HR comment</label>
-                                    <input id="comment-@application.application_id" name="comments" value="@application.comments_from_hr" placeholder="HR comment" maxlength="500"
-                                           aria-label="HR comment for @application.candidate_name" />
-                                    <button type="submit" class="btn btn-secondary btn-sm" aria-label="Save decision for @application.candidate_name, application @application.application_id">Save decision</button>
                                 </form>
+                            </td>
+                            <td role="cell" data-label="HR Remarks" class="screen-hr-remarks-cell">
+                                <label class="sr-only" for="comment-@application.application_id">HR remarks for @application.candidate_name</label>
+                                <textarea id="comment-@application.application_id" form="hr-form-@application.application_id" name="comments" placeholder="Add HR remarks" maxlength="500" rows="3" aria-label="HR remarks for @application.candidate_name">@application.comments_from_hr</textarea>
+                                <button type="submit" form="hr-form-@application.application_id" class="btn btn-secondary btn-sm" aria-label="Save decision and remarks for @application.candidate_name, application @application.application_id">Save row</button>
                             </td>
                         </tr>
                     }
                     <tr data-shortlist-empty hidden="@(Model.Rows.Count > 0)">
-                        <td colspan="6" class="empty-state">No matching candidates.</td>
+                        <td colspan="7" class="empty-state">No matching candidates.</td>
                     </tr>
                 </tbody>
             </table>

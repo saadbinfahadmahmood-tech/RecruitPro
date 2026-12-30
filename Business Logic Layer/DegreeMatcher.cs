@@ -91,7 +91,7 @@ namespace Recruit_Pro.Business_Logic_Layer
             if (_byKey.TryGetValue(key, out id)) return id;
             if (_byCompactKey.TryGetValue(key.Replace(" ", ""), out id)) return id;
 
-            string expanded = ExpandPrefix(key);
+            string? expanded = ExpandPrefix(key);
             if (expanded != null && _byKey.TryGetValue(expanded, out id)) return id;
 
             return null;

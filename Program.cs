@@ -78,7 +78,8 @@ builder.Services.AddScoped<AdvertisementScreening>();
 builder.Services.AddSingleton<ScreeningRuns>();
 builder.Services.AddHostedService(services => services.GetRequiredService<ScreeningRuns>());
 
-SqlHelper.ConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+SqlHelper.ConnectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("DefaultConnection is missing from configuration.");
 
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())

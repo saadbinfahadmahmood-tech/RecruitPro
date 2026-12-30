@@ -142,6 +142,85 @@ public static class ScreeningFilters
         Evaluation("communicationMarks", "Communication score", "number", e => e.score.communication_marks)
     ];
 
+    // Administrative sorting by recorded fields, never a computed candidate suitability rank.
+    private static readonly HashSet<string> SortKeys = new(StringComparer.Ordinal)
+    {
+        "name", "applicationId", "applied", "eligibility", "status", "experienceYears",
+        "degreeTitle", "degree", "degreeLevel", "degreeArea", "institute", "qualificationStart",
+        "qualificationEnd", "percentage", "division", "designation", "organization", "experienceStart", "experienceEnd",
+        "interviewId", "interviewDate", "attendance", "interviewDecision", "hiringDate", "evaluationStatus"
+    };
+    public static IReadOnlyList<Field> SortFields { get; } = Fields.Where(f => SortKeys.Contains(f.Key)).ToList();
+
+    public static List<Application> Sort(IEnumerable<Application> applications, ScreeningFilterRequest request, DateTime closingDate, string criteria)
+    {
+        // Keep compatibility with older requests that send the three single-sort fields.
+        var levels = request.SortLevels is { Count: > 0 } ? request.SortLevels :
+            new List<ScreeningSortLevel> { new() { Field = request.SortField, Direction = request.SortDirection, Value = request.SortValue } };
+        if (levels.Count > 5)
+            throw new ArgumentException("Choose at most five sort levels.");
+
+        var specifications = new List<(Field Field, ScreeningSortLevel Level, IComparer<object?> Comparer)>();
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var level in levels)
+        {
+            if (level == null) throw new ArgumentException("Invalid sort level.");
+            var field = SortFields.FirstOrDefault(f => f.Key == level.Field);
+            if (field == null || level.Direction is not ("asc" or "desc") || level.Value is not ("lowest" or "highest"))
+                throw new ArgumentException("Choose a valid sort field, direction and record selection.");
+            if (!used.Add(field.Key)) throw new ArgumentException("Choose a different field for each sort level.");
+            var comparer = Comparer<object?>.Create((a, b) => field.Type switch
+            {
+                "number" => Convert.ToDecimal(a, CultureInfo.InvariantCulture).CompareTo(Convert.ToDecimal(b, CultureInfo.InvariantCulture)),
+                "date" => ((DateTime)a!).CompareTo((DateTime)b!),
+                _ => StringComparer.OrdinalIgnoreCase.Compare(a?.ToString(), b?.ToString())
+            });
+            specifications.Add((field, level, comparer));
+        }
+
+        // Compute each key once, sharing the lazy-loaded records across all levels.
+        var keyed = applications.Select(a =>
+        {
+            var records = new Records(a, closingDate, criteria);
+            var keys = new object?[specifications.Count];
+            for (int i = 0; i < specifications.Count; i++)
+            {
+                var (field, level, comparer) = specifications[i];
+                IEnumerable<object?> rawValues = field.Key == "name" ? new object?[] { a.candidate_name } :
+                    field.Key == "experienceYears" && !records.Experience.Any(e => e.start_date > DateTime.MinValue && e.start_date <= closingDate && (!e.end_date.HasValue || e.end_date.Value >= e.start_date)) ? Array.Empty<object?>() :
+                    field.Source(records).Select(field.Read);
+                object? best = null;
+                foreach (var value in rawValues)
+                {
+                    if (value is null || value is DateTime d && d == DateTime.MinValue || value is string s && string.IsNullOrWhiteSpace(s)) continue;
+                    if (best is null || (level.Value == "highest" ? comparer.Compare(value, best) > 0 : comparer.Compare(value, best) < 0))
+                        best = value;
+                }
+                keys[i] = best;
+            }
+            return (Application: a, Keys: keys);
+        }).ToList();
+
+        keyed.Sort((left, right) =>
+        {
+            for (int i = 0; i < specifications.Count; i++)
+            {
+                var a = left.Keys[i];
+                var b = right.Keys[i];
+                // Missing values always go last at each level, in either direction.
+                if (a is null && b is null) continue;
+                if (a is null) return 1;
+                if (b is null) return -1;
+                var (_, level, comparer) = specifications[i];
+                int comparison = level.Direction == "desc" ? comparer.Compare(b, a) : comparer.Compare(a, b);
+                if (comparison != 0) return comparison;
+            }
+            // Deterministic final tie-breaker.
+            return left.Application.application_id.CompareTo(right.Application.application_id);
+        });
+        return keyed.Select(x => x.Application).ToList();
+    }
+
     private sealed record Rule(Field Field, Func<object?, bool> Matches);
     private static readonly IReadOnlyDictionary<string, Field> FieldsByKey = Fields.ToDictionary(f => f.Key);
 

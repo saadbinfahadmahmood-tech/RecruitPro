@@ -23,3 +23,5 @@ Three optional application columns, matched by header name (case, spaces and sym
 - `Remarks` -> application.remarks (was already imported; Diary No / Ex-service / Govt. servant child text is still added in front of it).
 - `Comments from HR` (also `HR Comments`, `Comments By HR`, `HR Remarks`) -> application.comments_from_hr. Blank or missing = empty.
 The preview table now shows an Eligibility column.
+
+- Responsive screening table: see SCREENING-RESPONSIVE-TABLE-UPDATE.md.

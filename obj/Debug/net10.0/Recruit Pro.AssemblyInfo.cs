@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Recruit Pro")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9ac5f986df9112577dd23c4949b8c48d59eb612d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e1749f4de67973c52ac0e7a9bc1020ddbffec8f4")]
 [assembly: System.Reflection.AssemblyProductAttribute("Recruit Pro")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Recruit Pro")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

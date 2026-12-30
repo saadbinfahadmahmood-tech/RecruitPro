@@ -163,12 +163,20 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/RecruitPro - Git Repository/RecruitPro/Views/Shared/_AccessArt.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BY2Nlc3NBcnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/RecruitPro - Git Repository/RecruitPro/Views/Shared/_Alerts.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BbGVydHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/RecruitPro - Git Repository/RecruitPro/Views/Shared/_BackLink.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9CYWNrTGluay5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/RecruitPro - Git Repository/RecruitPro/Views/Shared/_Brand.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9CcmFuZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/RecruitPro - Git Repository/RecruitPro/Views/Shared/_CandidateProfileDetails.cshtml]
@@ -185,6 +193,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/RecruitPro - Git Repository/RecruitPro/Views/Shared/_PanelLayout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9QYW5lbExheW91dC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/RecruitPro - Git Repository/RecruitPro/Views/Shared/_ReviewSelector.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9SZXZpZXdTZWxlY3Rvci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [D:/DATA/BSCS/Semester 3 Resources/Software Engineering/Final Project/RecruitPro - Git Repository/RecruitPro/Views/Shared/_SelectionTable.cshtml]

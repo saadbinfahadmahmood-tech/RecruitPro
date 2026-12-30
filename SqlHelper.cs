@@ -1,14 +1,14 @@
-﻿using MySqlConnector;
+using MySqlConnector;
 using System.Data;
 
 namespace Recruit_Pro
 {
     public static class SqlHelper
     {
-        public static string ConnectionString { get; set; }
+        public static string ConnectionString { get; set; } = string.Empty;
 
         // DQL (Select) using MySqlParameter
-        public static DataTable ExecuteQuery(string sqlQuery, MySqlParameter[] parameters = null)
+        public static DataTable ExecuteQuery(string sqlQuery, MySqlParameter[]? parameters = null)
         {
             DataTable dataTable = new DataTable();
             using (MySqlConnection connection = new MySqlConnection(ConnectionString))
@@ -30,7 +30,7 @@ namespace Recruit_Pro
         }
 
         // DML (Insert/Update/Delete) using MySqlParameter
-        public static int ExecuteNonQuery(string sqlCommand, MySqlParameter[] parameters = null)
+        public static int ExecuteNonQuery(string sqlCommand, MySqlParameter[]? parameters = null)
         {
             int rowsAffected = 0;
             using (MySqlConnection connection = new MySqlConnection(ConnectionString))
@@ -59,7 +59,7 @@ namespace Recruit_Pro
         }
 
         // INSERT that returns the new auto-increment id
-        public static long ExecuteInsert(string sqlCommand, MySqlParameter[] parameters = null)
+        public static long ExecuteInsert(string sqlCommand, MySqlParameter[]? parameters = null)
         {
             using (MySqlConnection connection = new MySqlConnection(ConnectionString))
             {
@@ -84,7 +84,7 @@ namespace Recruit_Pro
             return connection;
         }
 
-        public static int ExecuteNonQuery(MySqlConnection connection, MySqlTransaction transaction, string sqlCommand, MySqlParameter[] parameters = null)
+        public static int ExecuteNonQuery(MySqlConnection connection, MySqlTransaction transaction, string sqlCommand, MySqlParameter[]? parameters = null)
         {
             using (MySqlCommand command = new MySqlCommand(sqlCommand, connection, transaction))
             {
@@ -96,7 +96,7 @@ namespace Recruit_Pro
             }
         }
 
-        public static long ExecuteInsert(MySqlConnection connection, MySqlTransaction transaction, string sqlCommand, MySqlParameter[] parameters = null)
+        public static long ExecuteInsert(MySqlConnection connection, MySqlTransaction transaction, string sqlCommand, MySqlParameter[]? parameters = null)
         {
             using (MySqlCommand command = new MySqlCommand(sqlCommand, connection, transaction))
             {

@@ -1,8 +1,7 @@
 wwwroot\assets\Recruit Pro.png
 wwwroot\css\Dashboard.css
-wwwroot\css\site.css
 wwwroot\favicon.ico
-wwwroot\js\site.js
+wwwroot\fonts\DM-Sans-OFL.txt
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
@@ -69,10 +68,11 @@ wwwroot\lib\tom-select\tom-select.complete.min.js.map
 wwwroot\lib\tom-select\tom-select.default.min.css
 wwwroot\lib\tom-select\tom-select.default.min.css.map
 wwwroot\templates\Candidate_Import_Sample.xlsx
+wwwroot\css\site.css
+wwwroot\js\site.js
 D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\css\Dashboard.css
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\css\site.css
 D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\favicon.ico
-D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\js\site.js
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\fonts\DM-Sans-OFL.txt
 D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
 D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
@@ -136,3 +136,5 @@ D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro 
 D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\tom-select\tom-select.complete.min.js.map
 D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\tom-select\tom-select.default.min.css
 D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\lib\tom-select\tom-select.default.min.css.map
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\css\site.css
+D:\DATA\BSCS\Semester 3 Resources\Software Engineering\Final Project\RecruitPro - Git Repository\RecruitPro\wwwroot\js\site.js
